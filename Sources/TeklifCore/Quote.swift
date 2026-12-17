@@ -1,0 +1,111 @@
+import Foundation
+
+enum TL {
+    /// Turkish grouping and decimal separators. Never accept a numeric prefix of bad input.
+    static func read(_ input: String) -> Decimal? {
+        var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.utf8.count <= 18 else { return nil }
+        if text.range(of: #"^[0-9]{1,3}(\.[0-9]{3})+(,[0-9]{1,2})?$"#, options: .regularExpression) != nil {
+            text = text.replacingOccurrences(of: ".", with: "")
+        }
+        guard text.range(of: #"^[0-9]{1,10}([,.][0-9]{1,2})?$"#, options: .regularExpression) != nil else { return nil }
+        return Decimal(string: text.replacingOccurrences(of: ",", with: "."), locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    static func round(_ amount: Decimal) -> Decimal {
+        var value = amount
+        var result = Decimal()
+        NSDecimalRound(&result, &value, 2, .plain)
+        return result
+    }
+
+    static func money(_ amount: Decimal) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "tr_TR")
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        return (formatter.string(from: amount as NSDecimalNumber) ?? "\(amount)") + " TL"
+    }
+}
+
+struct LineItem: Identifiable, Codable, Equatable {
+    static let units = ["adet", "m", "m²", "saat", "gün", "iş", "kg", "litre", "takım"]
+    var id = UUID()
+    var name = ""
+    var quantity = "1"
+    var unit = "adet"
+    var price = ""
+
+    var amount: Decimal? {
+        guard let count = TL.read(quantity), count > 0, count <= 999_999,
+              let rate = TL.read(price), rate > 0, rate < 10_000_000 else { return nil }
+        return TL.round(count * rate)
+    }
+
+    var isValid: Bool {
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (amount ?? 0) > 0
+    }
+}
+
+enum VAT: String, Codable, CaseIterable, Identifiable {
+    case unspecified, extra, included
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .unspecified: "Belirtilmedi"
+        case .extra: "KDV ekle"
+        case .included: "KDV dahil"
+        }
+    }
+}
+
+struct Totals: Equatable {
+    let net: Decimal
+    let tax: Decimal
+    let total: Decimal
+}
+
+struct Quote: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var date = Date()
+    var trade: Trade
+    var business = ""
+    var contact = ""
+    var customer = ""
+    var items: [LineItem] = []
+    var vat = VAT.unspecified
+    var rate = 20
+    var validDays = 15
+    var note = ""
+
+    var reference: String { "TK-" + id.uuidString.prefix(8) }
+    var title: String { customer.isEmpty ? trade.title : customer }
+    var expiration: Date {
+        Calendar(identifier: .gregorian).date(byAdding: .day, value: validDays, to: date) ?? date
+    }
+
+    var totals: Totals? {
+        guard !items.isEmpty, items.allSatisfy(\.isValid),
+              [1, 10, 20].contains(rate), (1...365).contains(validDays) else { return nil }
+        let base = items.compactMap(\.amount).reduce(Decimal.zero, +)
+        switch vat {
+        case .unspecified:
+            return Totals(net: base, tax: 0, total: base)
+        case .extra:
+            let tax = TL.round(base * Decimal(rate) / 100)
+            return Totals(net: base, tax: tax, total: base + tax)
+        case .included:
+            let net = TL.round(base * 100 / Decimal(100 + rate))
+            return Totals(net: net, tax: base - net, total: base)
+        }
+    }
+
+    func copyForNewCustomer() -> Self {
+        var copy = self
+        copy.id = UUID()
+        copy.date = Date()
+        copy.customer = ""
+        return copy
+    }
+}
