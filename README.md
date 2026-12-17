@@ -1,0 +1,69 @@
+<p align="center"><img src="App/Assets.xcassets/AppIcon.appiconset/Icon.png" width="96" alt="Teklifim AI"></p>
+
+# Teklifim AI
+
+Türkçe konuşarak veya yazarak fiyat teklifi hazırlayan iPhone uygulaması. İş kalemlerini gözden geçir, miktarı ve birim fiyatı düzelt, PDF’i iOS paylaşım menüsünden gönder. Hesap açmak veya API anahtarı eklemek gerekmez.
+
+## İlk deneme
+
+1. Xcode 16 veya daha yeni bir sürümde **TeklifimAI.xcodeproj** dosyasını aç.
+2. **TeklifimAI** şemasını ve iOS 17 veya üzeri bir iPhone simülatörünü seç. **Run** ile başlat.
+3. **Elektrik → Bu örnekle dene** yolunu izle. Üç kalemin toplamı **4.650,00 TL** olmalı.
+4. **KDV ekle → %20** seç. Toplam **5.580,00 TL** olur. **Kaydet ve PDF’i gör** ile paylaşım ekranına geç.
+
+Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından geliştirici hesabını seç. Gerekiyorsa benzersiz bir Bundle Identifier kullan. Türkçe ses tanımayı gerçek bir iPhone’da dene.
+
+## İş alanları
+
+| İş alanı | Hazır hizmetlerden örnekler |
+| --- | --- |
+| Elektrik | Priz değişimi, kablo, pano kurulumu |
+| Su tesisatı | Musluk değişimi, boru döşeme, kaçak tespiti |
+| Klima | Montaj, bakım, ek bakır boru |
+| Boya ve badana | İç cephe, astar, alçı tamiri |
+| Seramik ve fayans | Fayans döşeme, derz dolgu, süpürgelik |
+| Marangozluk | Dolap montajı, kapak değişimi, mutfak tezgâhı |
+| Temizlik | Saatlik ev temizliği, cam temizliği, koltuk yıkama |
+
+Yedi alanda toplam 28 hizmet şablonu var. Her alanda ayrıca işçilik ve serbest kalem eklenebilir. Örneklerdeki tutarlar deneme verisidir. Şablonlar boş birim fiyatla açılır.
+
+## Ses ve metin girişi
+
+> Ahmet Bey’e 3 tane priz değişimi tanesi 350 lira, 20 metre kablo metresi 80 lira, işçilik 2.000 lira. Yüzde 20 KDV ekle. Teklif 15 gün geçerli.
+
+Miktarı, birimi, hizmeti ve **birim fiyatı** sırayla söyle. Kalemleri “lira”, “TL”, virgül veya satır sonuyla ayır. Tek bir hizmet için “işçilik 2.000 lira” yeterli. Kalem başına toplam söylenirse bunu elle kontrol et. Uygulama henüz pazarlık, iskonto veya karmaşık fiyat kurallarını yorumlamıyor.
+
+**Kaynak metin** bölümünden sonucu karşılaştır. Çözümlenemeyen ifadeler varsa gözden geçirmeden kaydetme düğmesi etkinleşmez. Yanlış algılanan bir sayı yine de geçerli görünebilir. Paylaşmadan önce tutarları kontrol et.
+
+- Miktar ve fiyat en çok iki ondalık basamak içerir. Türkçe yazımda “1.250,50” kabul edilir. Tutarlar satır başına kuruşa yuvarlanır.
+- Teklif genelinde KDV belirtilmeyebilir, eklenebilir veya fiyata dahil edilebilir. Sunulan oranlar %1, %10 ve %20. Uygun oranı kullanıcı seçer.
+- Varsayılan geçerlilik 15 gündür. Tarihi ve süreyi düzenleyebilirsin.
+- Sağ üstteki profil simgesinden işletme bilgilerini gir. Arşivde bir teklifi sola kaydırarak kopyalayabilir veya silebilirsin. Kopyalarken müşteri adı ve not temizlenir.
+- PDF bir fiyat teklifidir. Resmî fatura veya e-Arşiv belgesi düzenlenmez.
+
+## Mimari ve gizlilik
+
+- SwiftUI, iOS 17+, Apple Speech, AVFoundation, PDFKit ve UIKit. Üçüncü taraf paket veya sunucu yok.
+- Konuşma Türkçe metne çevrilir. Destekleniyorsa cihazda tanıma kullanılır. Aksi halde Apple ses verisini sunucusunda işleyebilir. Mikrofon ve konuşma tanıma izni yalnızca sesli girişte istenir.
+- İlk sürümde Türkçe kalem çıkarımı cihazdaki kurallara dayanır. Harici bir dil modeline veri gönderilmez. Uygulama ses kaydını ve kaynak metni arşivlemez.
+- Teklifler uygulamanın Application Support dizininde dosya koruması ve atomik yazma ile saklanır. İşletme adı, iletişim bilgisi ve son iş alanı UserDefaults içinde tutulur. Uygulama silinirse yerel kayıtlar kaybolabilir.
+- Uygulama hedefi App ve Sources/TeklifCore altındaki kaynakları birlikte derler. Aynı çekirdek Swift Package Manager ile bağımsız test edilir.
+
+## Kontroller
+
+Proje kökünde Swift 5.9 veya daha yeni bir sürümle çalıştır.
+
+~~~sh
+swift test
+./scripts/check.sh
+~~~
+
+İkinci komut macOS üzerinde imza gerektirmeyen iOS simülatör derlemesini de çalıştırır. Testler Swift paketi altındadır. Xcode’da uygulamayı açarken proje dosyasını seç.
+
+### Cihazda kontrol listesi
+
+- [ ] Mikrofon ve konuşma tanımaya izin ver, örneği söyle, kaydı bitir. Görünen miktar ve fiyatları kaynak metinle karşılaştır.
+- [ ] Mikrofonu reddet. Metinle giriş ve elle ekleme açık kalmalı.
+- [ ] Eksik fiyatı düzelt. KDV dahil ve hariç seçeneklerini kontrol et.
+- [ ] 15 kalem ekle, PDF’in sonraki sayfasında başlıkların ve toplamların okunabildiğini kontrol et.
+- [ ] PDF’i Dosyalar’a kaydet. Uygulama yeniden açıldığında arşivden teklifi düzenle ve kopyala.

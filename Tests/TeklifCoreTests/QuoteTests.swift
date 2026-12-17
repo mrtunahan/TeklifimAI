@@ -64,7 +64,7 @@ final class QuoteTests: XCTestCase {
         XCTAssertEqual(TL.read("1.000"), 1000)
         XCTAssertEqual(TL.read("2.5"), 2.5)
         XCTAssertEqual(TL.read("0,03"), 0.03)
-        for invalid in ["", "-10", "100 TL", "12,345", "1.2.3", "NaN", "5e7", "3..1", "0,5.1"] {
+        for invalid in ["", "-10", "100 TL", "12,345", "1.2.3", "NaN", "5e7", "3..1", "0,5.1", "0.125"] {
             XCTAssertNil(TL.read(invalid))
         }
         XCTAssertNil(Quote(trade: .plumbing).totals)
@@ -82,11 +82,13 @@ final class QuoteTests: XCTestCase {
     func testSaveAndReuse() throws {
         var quote = QuoteParser.parse(Trade.climate.example, trade: .climate).quote
         quote.customer = "Deneme"
+        quote.note = "Müşteriye özel ödeme bilgisi"
         let saved = try JSONDecoder().decode(Quote.self, from: JSONEncoder().encode(quote))
         XCTAssertEqual(saved, quote)
         let copy = saved.copyForNewCustomer()
         XCTAssertNotEqual(copy.id, quote.id)
         XCTAssertEqual(copy.customer, "")
+        XCTAssertEqual(copy.note, "")
         XCTAssertEqual(copy.totals, quote.totals)
     }
 }

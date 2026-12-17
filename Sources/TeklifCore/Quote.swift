@@ -5,7 +5,7 @@ enum TL {
     static func read(_ input: String) -> Decimal? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard text.utf8.count <= 18 else { return nil }
-        if text.range(of: #"^[0-9]{1,3}(\.[0-9]{3})+(,[0-9]{1,2})?$"#, options: .regularExpression) != nil {
+        if text.range(of: #"^[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]{1,2})?$"#, options: .regularExpression) != nil {
             text = text.replacingOccurrences(of: ".", with: "")
         }
         guard text.range(of: #"^[0-9]{1,10}([,.][0-9]{1,2})?$"#, options: .regularExpression) != nil else { return nil }
@@ -106,6 +106,7 @@ struct Quote: Identifiable, Codable, Equatable {
         copy.id = UUID()
         copy.date = Date()
         copy.customer = ""
+        copy.note = ""
         return copy
     }
 }
