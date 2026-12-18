@@ -31,6 +31,17 @@ Gruplama müşteri adına göre yapılır. Türkçedeki büyük ve küçük harf
 
 Sıfır, negatif, ileri tarihli veya bakiyeyi aşan ödeme kaydedilemez. Tahsilat içeren bir teklifin toplamı tahsil edilenin altına düşürülemez. Teklifi silmek ya da onay durumunu değiştirmek için önce ödeme kayıtlarını kontrol edip kaldırmak gerekir. Kopyalara ödeme aktarılmaz. Mevcut teklifler, ödeme kayıtları yoksa sıfır tahsilatla açılır.
 
+## Ödeme vadeleri ve bildirimler
+
+1. **Tahsilatlar** bölümünden kalan bakiyesi olan onaylı bir teklif seç. **Vade belirle** ile kalan tutarın tamamı için bir tarih kaydet. Vade, teklifin geçerlilik süresinden bağımsızdır ve müşteri PDF’ine eklenmez.
+2. **Geciken**, **Bugün** veya **Yaklaşan** kartına dokunarak ilgili teklifleri gör. Kartlar aramaya uyan açık alacakların sayısını ve kalan tutarını gösterir. Yaklaşan dönem yarından başlayarak 7 günü kapsar. Daha uzak tarihler de açık listesinde görünür.
+3. İstersen **Bildirim al** seçeneğini aç, yerel saati seç ve iOS bildirimlerine izin ver. **Bildirimi dene** üç saniye sonrasına örnek bir bildirim kurar. İzin verilmezse vade takibi çalışmaya devam eder. İzni sonradan teklifin tahsilat ekranından açabilirsin.
+4. Seçilen saatte vadeden bir gün önce, vade günü ve ertesi gün için yalnızca gelecekteki bildirimler planlanır. Geçmiş bir vade girildiğinde tüm saatler geçtiyse sıradaki uygun saatte bir kere hatırlatılır. Bildirimde teklif numarası görünür. Müşteri adı ve tutar uygulamada kalır.
+
+Kısmi ödeme sonrasında vade kalan tutar için geçerli olur. Tam tahsilatta hatırlatmalar durur. Bir ödeme düzeltilip bakiye tekrar açılırsa kayıtlı vade ve ilerideki saatler tekrar kullanılır. **Vadeyi kaldır** bildirimleri de kaldırır. Onay geri alındığında veya teklif silindiğinde hatırlatmalar iptal edilir. Yeni teklif kopyalarına vade aktarılmaz.
+
+iPhone bildirimleri cihazda planlar. Uygulamanın açık olması gerekmez. iOS bildirim sınırına yer bırakmak için en yakın 60 hatırlatma sıraya alınır. Uygulama açıldığında, gün değişiminde ve arşiv güncellemelerinde sıra yenilenir. Odak modu ve iOS bildirim ayarları gösterimi etkileyebilir.
+
 ## Aylık raporlar
 
 - Ana ekrandan **Raporlar** bölümüne gir. Ay adından veya oklardan bir dönem seç. Alttaki altı aylık grafikte bir sütuna dokunarak o aya geçebilirsin.

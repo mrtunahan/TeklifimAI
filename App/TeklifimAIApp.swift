@@ -11,6 +11,7 @@ struct TeklifimAIApp: App {
         WindowGroup {
             HomeView()
                 .environmentObject(archive)
+                .environmentObject(archive.reminders)
                 .environmentObject(prices)
                 .environmentObject(brand)
                 .environment(\.locale, Locale(identifier: "tr_TR"))
@@ -34,6 +35,7 @@ struct Draft: Identifiable {
 
 struct HomeView: View {
     @EnvironmentObject private var archive: Archive
+    @EnvironmentObject private var reminders: ReminderCenter
     @Environment(\.scenePhase) private var scene
     @AppStorage("trade") private var trade: Trade = .electrical
     @AppStorage("business") private var business = ""
@@ -105,7 +107,9 @@ struct HomeView: View {
                         HStack {
                             Label("Tahsilatlar", systemImage: "banknote.fill").font(.subheadline.bold())
                             Spacer()
-                            Text("Kapora ve ödemeler").foregroundStyle(.secondary).font(.caption)
+                            let late = archive.quotes.filter { $0.openDue?.state(at: reminders.now) == .late }.count
+                            Text(late > 0 ? "\(late) geciken ödeme" : "Ödemeler ve vadeler")
+                                .foregroundStyle(late > 0 ? Color.red : Color.secondary).font(.caption)
                             Image(systemName: "chevron.right").font(.caption)
                         }
                         .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
@@ -124,6 +128,7 @@ struct HomeView: View {
             }
             .background(Brand.background)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $reminders.selection) { PaymentSheet(quoteID: $0.id) }
             .sheet(item: $draft) { QuoteEditor(draft: $0) }
             .sheet(isPresented: $textInput, onDismiss: {
                 if let submittedText {
@@ -146,7 +151,11 @@ struct HomeView: View {
             .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)) { _ in
                 if speech.phase == .recording { speech.stop() }
             }
-            .onChange(of: scene) { _, value in
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                archive.refreshReminders()
+            }
+            .onChange(of: scene, initial: true) { _, value in
+                if value == .active { archive.refreshReminders() }
                 if value == .background { speech.cancel() }
             }
         }

@@ -124,6 +124,7 @@ struct Quote: Identifiable, Codable, Equatable {
     var discount: Discount?
     // Older quotes predate tracking. Missing status also represents a fresh quote.
     var recordedPayments: [QuotePayment]?
+    var paymentDue: PaymentDue?
     var recordedStatus: QuoteStatus?
     var status: QuoteStatus {
         get { recordedStatus ?? .pending }
@@ -170,6 +171,7 @@ struct Quote: Identifiable, Codable, Equatable {
         copy.customer = ""
         copy.status = .pending
         copy.recordedPayments = nil
+        copy.paymentDue = nil
         copy.note = ""
         copy.design = design?.unsigned
         return copy

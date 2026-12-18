@@ -38,13 +38,21 @@ private struct BalanceCard: View {
 
 struct CollectionsView: View {
     @EnvironmentObject private var archive: Archive
+    @EnvironmentObject private var reminders: ReminderCenter
+    @State private var dueFilter: DueState?
     @State private var filter = 0
     @State private var search = ""
 
     var body: some View {
         let summary = CollectionSummary(archive.quotes)
-        let matches = CustomerHistory.matching(summary.quotes, search: search).filter { q in
-            filter == 0 || (filter == 1 ? q.remaining != 0 : q.remaining == 0)
+        let results = CustomerHistory.matching(summary.quotes, search: search)
+        let matches = results.filter { q in
+            if let dueFilter { return q.openDue?.state(at: reminders.now) == dueFilter }
+            return filter == 0 || (filter == 1 ? q.remaining != 0 : q.remaining == 0)
+        }.sorted { left, right in
+            let a = left.openDue?.daysLeft(at: reminders.now) ?? Int.max
+            let b = right.openDue?.daysLeft(at: reminders.now) ?? Int.max
+            return a < b
         }
         List {
             Section {
@@ -56,11 +64,17 @@ struct CollectionsView: View {
                    description: Text("Müşteriler ve teklifler bölümünden bir teklifi onaylayarak tahsilat ekleyebilirsin."))
                     .listRowBackground(Color.clear)
             } else {
-                Picker("Ödeme durumu", selection: $filter) {
-                    Text("Tümü").tag(0)
-                    Text("Açık").tag(1)
-                    Text("Tamamlanan").tag(2)
-                }.pickerStyle(.segmented).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                DueSummaryView(quotes: results, now: reminders.now, selection: $dueFilter, filter: $filter)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                if let dueFilter {
+                    Button(dueFilter.title + " · Filtreyi kaldır") { self.dueFilter = nil }
+                } else {
+                    Picker("Ödeme durumu", selection: $filter) {
+                        Text("Tümü").tag(0)
+                        Text("Açık").tag(1)
+                        Text("Tamamlanan").tag(2)
+                    }.pickerStyle(.segmented).listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                }
                 ForEach(matches) { quote in
                     NavigationLink {
                         PaymentHistoryView(quoteID: quote.id)
@@ -69,6 +83,7 @@ struct CollectionsView: View {
                             Text(quote.title).font(.headline)
                             Text(quote.reference + " · " + quote.trade.title).font(.caption).foregroundStyle(.secondary)
                             PaymentLine(quote: quote)
+                            if let due = quote.openDue { DueLabel(due: due, now: reminders.now) }
                         }.padding(.vertical, 5)
                     }
                 }
@@ -132,6 +147,7 @@ private struct PaymentHistoryView: View {
                         }.buttonStyle(.borderedProminent).controlSize(.large)
                             .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                     }
+                    if (q.remaining ?? 0) > 0 { DueRow(quote: q) }
                     Section {
                         if q.payments.isEmpty { Text("Henüz ödeme eklenmedi.").foregroundStyle(.secondary) }
                         ForEach(q.payments.sorted { $0.date > $1.date }) { payment in

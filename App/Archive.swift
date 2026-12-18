@@ -6,6 +6,7 @@ final class Archive: ObservableObject {
     @Published private(set) var quotes: [Quote] = []
     @Published var error: String?
     private let file = URL.applicationSupportDirectory.appending(path: "Teklifler.json")
+    let reminders = ReminderCenter()
     private var readable = true
 
     init() {
@@ -18,6 +19,10 @@ final class Archive: ObservableObject {
         }
     }
 
+    func refreshReminders() {
+        if readable { reminders.refresh(quotes) }
+    }
+
     @discardableResult
     func save(_ quote: Quote) -> Bool {
         var normalized = quote
@@ -25,7 +30,9 @@ final class Archive: ObservableObject {
         // An open editor must never overwrite a payment entered from the history screen.
         if let current = quotes.first(where: { $0.id == quote.id }) {
             normalized.recordedPayments = current.recordedPayments
+            normalized.paymentDue = current.paymentDue
         }
+        if normalized.status != .approved { normalized.paymentDue = nil }
         if let problem = normalized.paymentConflict { error = problem.message; return false }
         return update([normalized] + quotes.filter { $0.id != normalized.id })
     }
@@ -34,6 +41,7 @@ final class Archive: ObservableObject {
         guard let index = quotes.firstIndex(where: { $0.id == id }), quotes[index].status != status else { return }
         var next = quotes
         next[index].status = status
+        if status != .approved { next[index].paymentDue = nil }
         if let problem = next[index].paymentConflict { error = problem.message; return }
         _ = update(next)
     }
@@ -63,6 +71,7 @@ final class Archive: ObservableObject {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(next).write(to: file, options: [.atomic, .completeFileProtection])
             quotes = next
+            refreshReminders()
             return true
         } catch {
             self.error = "Değişiklikler kaydedilemedi. Cihazdaki boş alanı kontrol et."
