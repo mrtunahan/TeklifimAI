@@ -1,0 +1,30 @@
+name: iOS build and Swift tests
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test the Swift package
+        run: swift test
+      - name: Build for iPhone Simulator
+        run: |
+          xcodebuild -quiet -project TeklifimAI.xcodeproj -scheme TeklifimAI \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/TeklifimAI" CODE_SIGNING_ALLOWED=NO build
+      - name: Check the built app's speech and microphone usage descriptions
+        run: |
+          plist="$RUNNER_TEMP/TeklifimAI/Build/Products/Debug-iphonesimulator/TeklifimAI.app/Info.plist"
+          for key in NSMicrophoneUsageDescription NSSpeechRecognitionUsageDescription
+          do
+            test -n "$(plutil -extract "$key" raw -o - "$plist")"
+          done
