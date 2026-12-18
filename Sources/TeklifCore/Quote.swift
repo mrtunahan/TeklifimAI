@@ -118,6 +118,11 @@ struct Quote: Identifiable, Codable, Equatable {
     var validDays = 15
     var note = ""
     var discount: Discount?
+    var design: QuoteDesign?
+    var appearance: QuoteDesign {
+        get { design ?? QuoteDesign() }
+        set { design = newValue }
+    }
 
     var reference: String { "TK-" + id.uuidString.prefix(8) }
     var title: String { customer.isEmpty ? trade.title : customer }
@@ -153,6 +158,7 @@ struct Quote: Identifiable, Codable, Equatable {
         copy.date = Date()
         copy.customer = ""
         copy.note = ""
+        copy.design = design?.unsigned
         return copy
     }
 }

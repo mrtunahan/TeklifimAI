@@ -7,6 +7,7 @@ struct QuoteEditor: View {
     private let source: Draft
     @State private var quote: Quote
     @State private var preview = false
+    @State private var designOpen = false
     @State private var reviewed = false
     @State private var discard = false
     @State private var saved: Quote?
@@ -82,6 +83,14 @@ struct QuoteEditor: View {
                     if quote.items.isEmpty { Text("Bir hizmet seç veya yeni bir kalem ekle.") }
                 }
 
+                Section {
+                    Button { designOpen = true } label: {
+                        LabeledContent("Şablon, logo ve imza", value: quote.appearance.template.title)
+                    }
+                    if quote.appearance.signature != nil {
+                        Label("Bu teklifte imza var", systemImage: "signature").font(.caption)
+                    }
+                }
                 DiscountFields(quote: $quote)
                 Section("Vergi ve süre") {
                     Picker("KDV", selection: $quote.vat) {
@@ -138,8 +147,21 @@ struct QuoteEditor: View {
                 Button("Kaydetmeden kapat", role: .destructive) { dismiss() }
                 Button("Düzenlemeye dön", role: .cancel) {}
             }
+            .sheet(isPresented: $designOpen) {
+                DesignEditor(design: quote.appearance, profile: false) { draft in
+                    quote.appearance = draft
+                    return true
+                }
+            }
             .navigationDestination(isPresented: $preview) {
-                PDFScreen(quote: quote) { dismiss() }
+                PDFScreen(quote: quote, apply: { design in
+                    var updated = quote
+                    updated.appearance = design
+                    guard archive.save(updated) else { return false }
+                    quote = updated
+                    saved = updated
+                    return true
+                }, close: { dismiss() })
             }
             .alert("Kayıt sorunu", isPresented: Binding(get: { archive.error != nil }, set: {
                 if !$0 { archive.error = nil }

@@ -5,12 +5,14 @@ import SwiftUI
 struct TeklifimAIApp: App {
     @StateObject private var archive = Archive()
     @StateObject private var prices = PriceStore()
+    @StateObject private var brand = BrandProfile()
 
     var body: some Scene {
         WindowGroup {
             HomeView()
                 .environmentObject(archive)
                 .environmentObject(prices)
+                .environmentObject(brand)
                 .environment(\.locale, Locale(identifier: "tr_TR"))
         }
     }
@@ -44,6 +46,7 @@ struct HomeView: View {
     @EnvironmentObject private var prices: PriceStore
     @State private var showPrices = false
     @State private var settings = false
+    @EnvironmentObject private var brand: BrandProfile
 
     var body: some View {
         NavigationStack {
@@ -247,6 +250,7 @@ struct HomeView: View {
         var next = value
         next.quote.business = business
         next.quote.contact = contact
+        next.quote.design = brand.design.unsigned
         draft = next
     }
 }
@@ -290,6 +294,8 @@ private struct TextEntry: View {
 
 private struct BusinessSettings: View {
     @Binding var deviceOnly: Bool
+    @EnvironmentObject private var brand: BrandProfile
+    @State private var showDesign = false
     @Environment(\.dismiss) private var dismiss
     @AppStorage("business") private var business = ""
     @AppStorage("contact") private var contact = ""
@@ -301,6 +307,11 @@ private struct BusinessSettings: View {
                     TextField("Ad veya işletme adı", text: $business).textContentType(.organizationName)
                     TextField("Telefon veya e-posta", text: $contact)
                 } footer: { Text("Bu bilgiler yeni tekliflere eklenir. Mevcut teklifler değişmez.") }
+                Section("Teklif tasarımı") {
+                    Button { showDesign = true } label: {
+                        LabeledContent("Logo ve PDF şablonu", value: brand.design.template.title)
+                    }
+                }
                 Section {
                     Toggle("Yalnızca iPhone’da", isOn: $deviceOnly)
                 } header: {
@@ -314,6 +325,9 @@ private struct BusinessSettings: View {
                     Text("Tekliflerin bu cihazda saklanır. Uygulama ses kaydını saklamaz.")
                     Text("Hazırlanan PDF bir fiyat teklifidir. Resmî fatura yerine geçmez.")
                 }
+            }
+            .sheet(isPresented: $showDesign) {
+                DesignEditor(design: brand.design, profile: true, apply: brand.save)
             }
             .navigationTitle("İşletmem")
             .toolbar { Button("Bitti") { dismiss() } }

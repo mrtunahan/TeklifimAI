@@ -13,6 +13,14 @@ Türkçe konuşarak veya yazarak fiyat teklifi hazırlayan iPhone uygulaması. �
 
 Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından geliştirici hesabını seç. Gerekiyorsa benzersiz bir Bundle Identifier kullan. Türkçe ses tanımayı gerçek bir iPhone’da dene.
 
+## PDF tasarımı ve imza
+
+- **İşletmem → Logo ve PDF şablonu** üzerinden Modern, Kurumsal veya Klasik tasarım seç. Fotoğraflar’dan bir logo ekleyebilirsin. Bu seçimler yeni tekliflerde kullanılır.
+- Düzenleme ve PDF önizlemesi ekranlarında **Şablon, logo ve imza** bölümünden yalnızca o teklife ait tasarımı değiştir. Görsel seçebilir veya parmağınla imza çizebilirsin. Uyguladıktan sonra son halini kontrol edip PDF’i paylaş.
+- İmza görseldir. Sertifikalı elektronik imza işlevi yoktur. Yeni müşteriye teklif kopyalarken imza temizlenir. Kayıtlı bir teklifi düzenlerken imzayı kontrol et.
+- Tasarım ve görseller cihazda dosya korumasıyla saklanır. Eski tekliflerin kayıtlı tasarımı varsayılan logo değiştiğinde korunur. Tasarım alanı bulunmayan eski arşivler Modern şablonla açılır.
+- A4 çıktı her sayfada müşteri, tarih, numara ve sütunları tekrarlar. İndirim, vergi, toplam, koşullar ve varsa imza son sayfadadır.
+
 ## İş alanları
 
 | İş alanı | Hazır hizmetlerden örnekler |
