@@ -178,7 +178,7 @@ struct HomeView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Brand.mint)
                 }
-                Text(speech.transcript.isEmpty ? "Kısa cümlelerle konuşabilirsin." : speech.transcript)
+                Text(speech.transcript.isEmpty ? trade.spokenExample : speech.transcript)
                     .font(.callout).foregroundStyle(Brand.mint).lineLimit(5)
                 Button("Vazgeç", role: .cancel) { speech.cancel() }.padding(.vertical, 5)
             }
@@ -211,9 +211,9 @@ struct HomeView: View {
 
     private var sample: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Örnek teklif", systemImage: "text.quote").font(.headline)
-            Text("“\(trade.example)”").font(.callout).foregroundStyle(.secondary)
-            Button("Bu örnekle dene") { makeQuote(trade.example) }
+            Label("Böyle söyleyebilirsin", systemImage: "text.quote").font(.headline)
+            Text("“\(trade.spokenExample)”").font(.callout).foregroundStyle(.secondary)
+            Button("Bu örnekle dene") { makeQuote(trade.spokenExample) }
                 .font(.subheadline.bold()).disabled(speech.phase != .idle)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
@@ -264,6 +264,10 @@ private struct TextEntry: View {
                 Section("İş ve birim fiyatlar") {
                     TextField("Kalemleri virgülle ayır", text: $input, axis: .vertical)
                         .lineLimit(4...10).focused($typing)
+                }
+                Section("Konuşma örneği") {
+                    Text(trade.spokenExample).foregroundStyle(.secondary)
+                    Button("Bu cümleyi kullan") { input = trade.spokenExample }
                 }
                 Section("Örnek") {
                     Text(trade.example).foregroundStyle(.secondary)

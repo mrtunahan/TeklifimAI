@@ -20,11 +20,9 @@ struct PriceBook: Codable, Equatable {
         }
     }
 
-    /// Only a few short forms are interchangeable. Never use substring or
-    /// approximate matching for prices (e.g. "priz" and "akıllı priz").
+    /// Match full phrases only. Specifications stay part of the price key.
     static func key(_ name: String, trade: Trade) -> String {
-        let text = name.lowercased(with: Locale(identifier: "tr_TR"))
-            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let text = Trade.normalized(trade.service(named: name)?.name ?? name)
         switch (trade, text) {
         case (.electrical, "priz değişimi"): return "priz"
         case (.electrical, "sigorta değişimi"): return "sigorta"
@@ -35,10 +33,13 @@ struct PriceBook: Codable, Equatable {
 
     func match(_ item: LineItem, trade: Trade) -> SavedPrice? {
         let key = Self.key(item.name, trade: trade)
-        return entries.first {
+        let matches = entries.filter {
             $0.trade == trade && $0.unit == item.unit &&
             Self.key($0.name, trade: trade) == key && $0.isValid
         }
+        // Two existing entries may become aliases after a dictionary update.
+        if matches.count == 1 { return matches.first }
+        return matches.first { Trade.normalized($0.name) == Trade.normalized(item.name) }
     }
 
     /// Fill only an omitted rate. An explicit amount, including an invalid or

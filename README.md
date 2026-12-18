@@ -8,7 +8,7 @@ Türkçe konuşarak veya yazarak fiyat teklifi hazırlayan iPhone uygulaması. �
 
 1. Xcode 16 veya daha yeni bir sürümde **TeklifimAI.xcodeproj** dosyasını aç.
 2. **TeklifimAI** şemasını ve iOS 17 veya üzeri bir iPhone simülatörünü seç. **Run** ile başlat.
-3. **Elektrik → Bu örnekle dene** yolunu izle. Üç kalemin toplamı **4.650,00 TL** olmalı.
+3. **Elektrik → Metinle gir → Örneği kullan → Düzenle** yolunu izle. Üç kalemin toplamı **4.650,00 TL** olmalı.
 4. **KDV ekle → %20** seç. Toplam **5.580,00 TL** olur. **Kaydet ve PDF’i gör** ile paylaşım ekranına geç.
 
 Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından geliştirici hesabını seç. Gerekiyorsa benzersiz bir Bundle Identifier kullan. Türkçe ses tanımayı gerçek bir iPhone’da dene.
@@ -25,7 +25,7 @@ Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından ge
 | Marangozluk | Dolap montajı, kapak değişimi, mutfak tezgâhı |
 | Temizlik | Saatlik ev temizliği, cam temizliği, koltuk yıkama |
 
-Yedi alanda toplam 28 hizmet şablonu var. Her alanda ayrıca işçilik ve serbest kalem eklenebilir. Örneklerdeki tutarlar deneme verisidir. Şablonlar varsa kayıtlı birim fiyatla açılır.
+Yedi alanda 16’şar hazır hizmet ve 76 alternatif ifade var. Fiyatlarım ekranında terimleri ve diğer söylenişlerini arayabilirsin. Her alanda ayrıca işçilik ve serbest kalem eklenebilir. Örneklerdeki tutarlar deneme verisidir. Şablonlar varsa kayıtlı birim fiyatla açılır.
 
 ## Fiyatlarım
 
@@ -41,7 +41,26 @@ Eşleşmede iş alanı, hizmet adı ve birim dikkate alınır. Elektrikte priz v
 
 Miktarı, birimi, hizmeti ve **birim fiyatı** sırayla söyle. Kalemleri “lira”, “TL”, virgül veya satır sonuyla ayır. Tek bir hizmet için “işçilik 2.000 lira” yeterli. “3 adet priz tanesi 900 lira” 2.700 TL, “3 adet priz toplam 900 lira” 900 TL eder. “3 adet priz 900 lira” için birim fiyat veya kalem toplamı seçmeden kaydedemezsin. Toplu fiyat, miktar değişse bile sabit kalır. Kuruşuna kadar bölünmeyen tutarlar PDF’te toplu fiyat olarak gösterilir.
 
-“12 bin BTU klima montajı” ve “25 amper sigorta” gibi teknik değerler hizmet adında kalır. Uygulama henüz pazarlık, iskonto veya karmaşık fiyat kurallarını yorumlamıyor.
+“12 bin BTU klima montajı” ve “25 amper sigorta” gibi teknik değerler hizmet adında kalır. “R32”, “18 mm MDF”, “20’lik PPRC” ve “60’a 60” gibi ifadelerde sayılar ürünün özelliğidir. Farklı teknik özelliklerde fiyat eşleşmesi yapılmaz.
+
+### Günlük konuşmayla teklif
+
+Ana ekrandaki konuşma örneği seçili mesleğe göre değişir. Kayıt sırasında mikrofonu durdurduğunda kalemler düzenlenebilir biçimde gösterilir.
+
+| İş alanı | Örnek ifade |
+| --- | --- |
+| Elektrik | Ayşe Hanım için iki kaçak akım rölesi takacağız. Tanesi bin beş yüz lira. |
+| Su tesisatı | Sekiz metre PPRC boru döşeyeceğiz, metresi yüz elli lira. Bir de iki dirsek, tanesi elli lira. |
+| Klima | İki kilo R32 gaz dolumu kilosu bin lira. |
+| Boya ve badana | Seksen metrekare saten alçı yapacağız, metrekaresi yüz lira. Yüzde on indirim yap. |
+| Seramik ve fayans | Yirmi metrekare altmışa altmış kalebodur döşeyeceğiz, metrekaresi beş yüz lira. |
+| Marangozluk | Dört frenli menteşe takacağız, tanesi iki yüz lira. İşçilik de bin lira olsun. |
+| Temizlik | Beş değil altı saat ev temizliği, saati dört yüz lira. |
+
+- “Yanlış söyledim, üç değil beş tane” son kalemin miktarı ve birimi uyuyorsa uygulanır. Belirsiz düzeltmeler kontrol için gösterilir.
+- “İşçilik hariç” ve “malzeme dahil” ifadeleri teklif notuna girer. Bunlar mevcut satırları silmez. “Teklif bir hafta geçerli olsun” süreyi 7 gün yapar.
+- “Yüzde on indirim yap” veya “toplamdan beş yüz lira düş” komutuyla teklifin tamamına bir indirim uygulanır. İndirim, satırların toplamından düşülür. KDV bundan sonra eklenir veya dahil tutardan ayrılır. Birden çok indirim ve satır bazlı pazarlık için tutarları elle kontrol et.
+- “KDV dahil olsun” gibi oransız bir komutta oranı seçmeden veya KDV ayarını değiştirmeden PDF oluşturamazsın. Eski teklifler kendi tutarlarını korur.
 
 **Kaynak metin** bölümünden sonucu karşılaştır. Çözümlenemeyen ifadeler varsa gözden geçirmeden kaydetme düğmesi etkinleşmez. Yanlış algılanan bir sayı yine de geçerli görünebilir. Paylaşmadan önce tutarları kontrol et.
 
@@ -53,7 +72,7 @@ Miktarı, birimi, hizmeti ve **birim fiyatı** sırayla söyle. Kalemleri “lir
 
 ## Türkçe ses tanıma
 
-Sesli girişin tek sağlayıcısı iOS’un **Apple Speech** çerçevesidir. Ek bir SDK, ücretli yapay zekâ API’si, API anahtarı veya uygulamaya ait bir ses sunucusu gerekmez. Tanıma dili Türkçedir (tr-TR). Seçili iş alanındaki hizmet adları, ölçü birimleri ve fiyat ifadeleri Apple Speech’e ipucu olarak verilir.
+Sesli girişin tek sağlayıcısı iOS’un **Apple Speech** çerçevesidir. Ek bir SDK, ücretli yapay zekâ API’si, API anahtarı veya uygulamaya ait bir ses sunucusu gerekmez. Tanıma dili Türkçedir (tr-TR). Seçili iş alanındaki hizmet adları, alternatif söylenişler, ölçü birimleri ve fiyat ifadeleri Apple Speech’e ipucu olarak verilir.
 
 - Varsayılan olarak desteklenen iPhone’larda cihaz içi tanıma zorunlu tutulur. Yerel Türkçe tanıma desteklenmiyorsa Apple’ın çevrimiçi hizmeti kullanılabilir. İnternet erişimi gerekebilir.
 - **İşletmem → Apple Speech → Yalnızca iPhone’da** seçeneği sunucu kullanımını tamamen kapatır. Yerel destek yoksa uygulama mikrofonu açmadan metinle giriş önerir.

@@ -90,6 +90,21 @@ struct Totals: Equatable {
     let total: Decimal
 }
 
+struct Discount: Codable, Equatable {
+    enum Kind: String, Codable { case percent, fixed }
+    var kind: Kind
+    var value: String
+
+    func amount(on subtotal: Decimal) -> Decimal? {
+        guard let n = TL.read(value), n > 0 else { return nil }
+        let deduction = kind == .percent ? TL.round(subtotal * n / 100) : n
+        guard deduction > 0 && deduction < subtotal else { return nil }
+        return deduction
+    }
+
+    var label: String { kind == .percent ? "İndirim %\(value)" : "İndirim" }
+}
+
 struct Quote: Identifiable, Codable, Equatable {
     var id = UUID()
     var date = Date()
@@ -102,6 +117,7 @@ struct Quote: Identifiable, Codable, Equatable {
     var rate = 20
     var validDays = 15
     var note = ""
+    var discount: Discount?
 
     var reference: String { "TK-" + id.uuidString.prefix(8) }
     var title: String { customer.isEmpty ? trade.title : customer }
@@ -109,10 +125,16 @@ struct Quote: Identifiable, Codable, Equatable {
         Calendar(identifier: .gregorian).date(byAdding: .day, value: validDays, to: date) ?? date
     }
 
+    var subtotal: Decimal { items.compactMap(\.amount).reduce(Decimal.zero, +) }
+
     var totals: Totals? {
         guard !items.isEmpty, items.allSatisfy(\.isValid),
               [1, 10, 20].contains(rate), (1...365).contains(validDays) else { return nil }
-        let base = items.compactMap(\.amount).reduce(Decimal.zero, +)
+        var base = subtotal
+        if let discount {
+            guard let value = discount.amount(on: base) else { return nil }
+            base -= value
+        }
         switch vat {
         case .unspecified:
             return Totals(net: base, tax: 0, total: base)

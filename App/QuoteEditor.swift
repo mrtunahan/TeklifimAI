@@ -82,14 +82,22 @@ struct QuoteEditor: View {
                     if quote.items.isEmpty { Text("Bir hizmet seç veya yeni bir kalem ekle.") }
                 }
 
+                DiscountFields(quote: $quote)
                 Section("Vergi ve süre") {
                     Picker("KDV", selection: $quote.vat) {
                         ForEach(VAT.allCases) { Text($0.title).tag($0) }
                     }.pickerStyle(.segmented)
+                    .onChange(of: quote.vat) { _, value in
+                        if value == .unspecified && quote.rate == 0 { quote.rate = 20 }
+                    }
                     if quote.vat != .unspecified {
                         Picker("KDV oranı", selection: $quote.rate) {
+                            if quote.rate == 0 { Text("Oran seç").tag(0) }
                             ForEach([1, 10, 20], id: \.self) { Text("%\($0)").tag($0) }
                         }
+                    }
+                    if quote.rate == 0 {
+                        Text("Konuşmada KDV oranı belirtilmedi. Hesaplamak için oran seç.").foregroundStyle(.orange)
                     }
                     Stepper("Geçerlilik · \(quote.validDays) gün", value: $quote.validDays, in: 1...365)
                     DatePicker("Teklif tarihi", selection: $quote.date, displayedComponents: .date)
@@ -100,6 +108,10 @@ struct QuoteEditor: View {
                 }
                 if let totals = quote.totals {
                     Section("Özet") {
+                        if let discount = quote.discount, let deduction = discount.amount(on: quote.subtotal) {
+                            LabeledContent("Kalemler toplamı", value: TL.money(quote.subtotal))
+                            LabeledContent(discount.label, value: "−" + TL.money(deduction))
+                        }
                         LabeledContent("Ara toplam", value: TL.money(totals.net))
                         if quote.vat != .unspecified {
                             LabeledContent("KDV %\(quote.rate)", value: TL.money(totals.tax))
@@ -151,10 +163,10 @@ struct QuoteEditor: View {
         Section {
             DisclosureGroup("Kaynak metin") { Text(source.transcript).font(.callout) }
             if !source.warnings.isEmpty {
-                Label("Teklife eklenemeyen ifadeler", systemImage: "exclamationmark.triangle.fill")
+                Label("Kontrol gerektiren ifadeler", systemImage: "exclamationmark.triangle.fill")
                     .foregroundStyle(.orange).font(.subheadline.bold())
                 Text(source.warnings.joined(separator: " • ")).font(.subheadline)
-                Toggle("Eksik kalemleri kontrol ettim", isOn: $reviewed).font(.callout)
+                Toggle("Bu ifadeleri kontrol ettim", isOn: $reviewed).font(.callout)
             }
         } footer: { Text("Kaydetmeden önce miktarları, fiyatları ve KDV’yi kontrol et.") }
     }
@@ -178,6 +190,42 @@ struct QuoteEditor: View {
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
         .background(.regularMaterial)
+    }
+}
+
+private struct DiscountFields: View {
+    @Binding var quote: Quote
+
+    private var kind: Binding<Discount.Kind?> {
+        Binding(get: { quote.discount?.kind }, set: { selected in
+            quote.discount = selected.map { Discount(kind: $0, value: "") }
+        })
+    }
+
+    var body: some View {
+        Section {
+            Picker("İndirim", selection: kind) {
+                Text("Yok").tag(nil as Discount.Kind?)
+                Text("Yüzde").tag(Discount.Kind.percent as Discount.Kind?)
+                Text("Tutar").tag(Discount.Kind.fixed as Discount.Kind?)
+            }
+            if let discount = quote.discount {
+                LabeledContent(discount.kind == .percent ? "İndirim (%)" : "İndirim (TL)") {
+                    TextField("0", text: Binding(
+                        get: { quote.discount?.value ?? "" },
+                        set: { quote.discount?.value = $0 }
+                    )).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                }
+                if quote.items.allSatisfy(\.isValid) && discount.amount(on: quote.subtotal) == nil {
+                    Text("İndirim sıfırdan büyük ve kalemler toplamından küçük olmalı.")
+                        .font(.caption).foregroundStyle(.red)
+                }
+            }
+        } footer: {
+            if quote.discount != nil {
+                Text("İndirim tüm kalemlerin toplamına bir kez uygulanır. KDV indirimden sonra hesaplanır.")
+            }
+        }
     }
 }
 

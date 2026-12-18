@@ -139,8 +139,17 @@ private struct Renderer {
             }
 
             let hasNote = !quote.note.isEmpty
-            if y + (hasNote ? 197 : 104) > 776 { beginPage(showColumns: false) }
+            let summaryHeight: CGFloat = (hasNote ? 197 : 104) + (quote.discount == nil ? 0 : 44)
+            if y + summaryHeight > 776 { beginPage(showColumns: false) }
             y += 15
+            if let discount = quote.discount, let value = discount.amount(on: quote.subtotal) {
+                draw("Kalemler toplamı", 236, y, 138)
+                draw(TL.money(quote.subtotal), 380, y, 169, right: true)
+                y += 22
+                draw(discount.label, 236, y, 138)
+                draw("−" + TL.money(value), 380, y, 169, right: true)
+                y += 22
+            }
             draw("Ara toplam", 246, y, 130)
             draw(TL.money(totals.net), 380, y, 169, right: true)
             y += 22

@@ -41,6 +41,12 @@ struct PriceBookView: View {
         }
     }
 
+    private var templates: [Trade.Service] {
+        (trade.services + [Trade.Service("İşçilik", "iş")]).filter { service in
+            search.isEmpty || ([service.name] + service.aliases).contains { $0.localizedStandardContains(search) }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
@@ -62,7 +68,7 @@ struct PriceBookView: View {
                                 }
                             }
                         }
-                        if !search.isEmpty && entries.isEmpty { Text("Kayıt bulunamadı.").foregroundStyle(.secondary) }
+                        if !search.isEmpty && entries.isEmpty && templates.isEmpty { Text("Kayıt bulunamadı.").foregroundStyle(.secondary) }
                     }
                 } header: {
                     Label(trade.title, systemImage: trade.icon)
@@ -70,16 +76,21 @@ struct PriceBookView: View {
                     Text("Fiyat söylemezsen aynı iş alanı, hizmet ve birim için kayıtlı fiyat kullanılır. Fiyatların bu iPhone’da saklanır.")
                 }
 
-                if prices.readable && search.isEmpty {
+                if prices.readable && !templates.isEmpty {
                     Section("Hazır hizmetler") {
-                        ForEach(trade.services + [Trade.Service("İşçilik", "iş")]) { service in
+                        ForEach(templates) { service in
                             let row = LineItem(name: service.name, unit: service.unit)
                             let entry = prices.book.match(row, trade: trade)
                             Button {
                                 editing = entry ?? SavedPrice(trade: trade, name: service.name, unit: service.unit)
                             } label: {
                                 HStack {
-                                    Label(service.name, systemImage: entry == nil ? "plus" : "checkmark.circle")
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Label(service.name, systemImage: entry == nil ? "plus" : "checkmark.circle")
+                                        if let alias = service.aliases.first {
+                                            Text(alias).font(.caption).foregroundStyle(.secondary)
+                                        }
+                                    }
                                     Spacer()
                                     Text(service.unit).foregroundStyle(.secondary)
                                 }
@@ -88,7 +99,7 @@ struct PriceBookView: View {
                     }
                 }
             }
-            .searchable(text: $search, prompt: "Fiyatlarımda ara")
+            .searchable(text: $search, prompt: "Hizmet veya terim ara")
             .navigationTitle("Fiyatlarım")
             .toolbar { Button("Bitti") { dismiss() } }
             .sheet(item: $editing) { PriceForm(entry: $0) }
