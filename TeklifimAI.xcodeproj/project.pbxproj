@@ -62,6 +62,10 @@
 			isa = PBXBuildFile;
 			fileRef = 13A90D349131954DDB0EDE40 /* QuoteLayout.swift */;
 		};
+		ECC8EA9C161C3CB76760289C /* QuoteHistory.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2379E7C4F98F021ACB3EDDB1 /* QuoteHistory.swift */;
+		};
 		50568AB7F7BB22B64806482D /* Trade.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */;
@@ -164,6 +168,12 @@
 			path = QuoteLayout.swift;
 			sourceTree = "<group>";
 		};
+		2379E7C4F98F021ACB3EDDB1 /* QuoteHistory.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = QuoteHistory.swift;
+			sourceTree = "<group>";
+		};
 		D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -212,6 +222,7 @@
 				C9F8DD9B865972F7F163E7AE /* QuoteParser.swift */,
 				E533C28CAA890E14815E4E6C /* PriceBook.swift */,
 				13A90D349131954DDB0EDE40 /* QuoteLayout.swift */,
+				2379E7C4F98F021ACB3EDDB1 /* QuoteHistory.swift */,
 				D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */,
 				CAFDB754F583E5DC2239AB51 /* AppleSpeechPolicy.swift */,
 			);
@@ -316,6 +327,7 @@
 				7687AC158DBDC43D5C9DC7A3 /* QuoteParser.swift in Sources */,
 				D254413FD8571832D0CA90AF /* PriceBook.swift in Sources */,
 				DD0E2BAF022FF7CB3A40DA5F /* QuoteLayout.swift in Sources */,
+				ECC8EA9C161C3CB76760289C /* QuoteHistory.swift in Sources */,
 				50568AB7F7BB22B64806482D /* Trade.swift in Sources */,
 				1E3667F1D54CFDD59DF72C96 /* AppleSpeechPolicy.swift in Sources */,
 			);

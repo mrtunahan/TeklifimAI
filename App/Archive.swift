@@ -20,7 +20,16 @@ final class Archive: ObservableObject {
 
     @discardableResult
     func save(_ quote: Quote) -> Bool {
-        update([quote] + quotes.filter { $0.id != quote.id })
+        var normalized = quote
+        normalized.customer = CustomerHistory.clean(quote.customer)
+        return update([normalized] + quotes.filter { $0.id != normalized.id })
+    }
+
+    func setStatus(_ status: QuoteStatus, for id: UUID) {
+        guard let index = quotes.firstIndex(where: { $0.id == id }), quotes[index].status != status else { return }
+        var next = quotes
+        next[index].status = status
+        _ = update(next)
     }
 
     func delete(_ quote: Quote) {

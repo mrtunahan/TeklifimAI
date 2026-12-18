@@ -13,6 +13,14 @@ Türkçe konuşarak veya yazarak fiyat teklifi hazırlayan iPhone uygulaması. �
 
 Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından geliştirici hesabını seç. Gerekiyorsa benzersiz bir Bundle Identifier kullan. Türkçe ses tanımayı gerçek bir iPhone’da dene.
 
+## Müşteri ve teklif takibi
+
+1. Ana ekrandan **Müşteriler ve teklifler** bölümünü aç. **Müşteriler** sekmesinde bir ada dokunarak o müşterinin geçmişini en yeni tarihten başlayarak görebilirsin. **Teklifler** sekmesi tüm arşivi gösterir.
+2. Bir teklifin durum etiketine dokun ve **Beklemede**, **Onaylandı** veya **Reddedildi** seç. Bu değişiklik doğrudan kaydedilir. Teklif düzenleme ekranındaki durum seçimi ise **Kaydet** ile uygulanır. Durum bilgisi PDF’e yazılmaz.
+3. Duruma göre filtrele veya müşteri adı, hizmet, iş alanı ya da teklif numarasıyla ara. Müşteri geçmişindeyken **+** düğmesiyle aynı müşteriye yeni bir teklif başlatabilirsin. Düzenleme ekranındaki kişi simgesi de kayıtlı isimleri getirir.
+
+Gruplama müşteri adına göre yapılır. Türkçedeki büyük ve küçük harf farkları ile fazladan boşluklar yok sayılır. Adaşları ayırmak için ada işletme veya şube gibi ayırt edici bir bilgi ekle. Adsız kayıtlar **Müşteri belirtilmedi** grubunda yer alır. Yeni teklifler, kopyalar ve durum bilgisi olmayan eski kayıtlar **Beklemede** olarak başlar. Teklifler bu cihazda saklanır.
+
 ## PDF tasarımı ve imza
 
 - **İşletmem → Logo ve PDF şablonu** üzerinden Modern, Kurumsal veya Klasik tasarım seç. Fotoğraflar’dan bir logo ekleyebilirsin. Bu seçimler yeni tekliflerde kullanılır.

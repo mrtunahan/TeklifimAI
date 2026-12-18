@@ -118,6 +118,12 @@ struct Quote: Identifiable, Codable, Equatable {
     var validDays = 15
     var note = ""
     var discount: Discount?
+    // Older quotes predate tracking. Missing status also represents a fresh quote.
+    var recordedStatus: QuoteStatus?
+    var status: QuoteStatus {
+        get { recordedStatus ?? .pending }
+        set { recordedStatus = newValue == .pending ? nil : newValue }
+    }
     var design: QuoteDesign?
     var appearance: QuoteDesign {
         get { design ?? QuoteDesign() }
@@ -157,6 +163,7 @@ struct Quote: Identifiable, Codable, Equatable {
         copy.id = UUID()
         copy.date = Date()
         copy.customer = ""
+        copy.status = .pending
         copy.note = ""
         copy.design = design?.unsigned
         return copy

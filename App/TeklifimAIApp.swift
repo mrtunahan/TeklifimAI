@@ -72,6 +72,21 @@ struct HomeView: View {
                         .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
                     }
                     .disabled(speech.phase != .idle)
+                    NavigationLink {
+                        ArchiveView()
+                    } label: {
+                        HStack {
+                            Label("Müşteriler ve teklifler", systemImage: "person.2.fill").font(.subheadline.bold())
+                            Spacer()
+                            let pending = archive.quotes.filter { $0.status == .pending }.count
+                            if pending > 0 {
+                                Text("\(pending) beklemede").foregroundStyle(.secondary).font(.caption)
+                            }
+                            Image(systemName: "chevron.right").font(.caption)
+                        }
+                        .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
+                    }
+                    .disabled(speech.phase != .idle)
                     if let message = speech.message {
                         Label(message, systemImage: "info.circle").font(.callout).foregroundStyle(.secondary)
                     }
@@ -228,14 +243,12 @@ struct HomeView: View {
             HStack {
                 Text("Son teklifler").font(.headline)
                 Spacer()
-                NavigationLink("Tümü") { ArchiveView() }.font(.subheadline.bold())
+                NavigationLink("Tümü") { ArchiveView(showCustomers: false) }.font(.subheadline.bold())
             }
             ForEach(archive.quotes.prefix(3)) { quote in
-                Button { draft = Draft(quote: quote) } label: {
-                    QuoteRow(quote: quote).padding(14)
-                        .background(Brand.surface, in: RoundedRectangle(cornerRadius: 16))
-                }
-                .buttonStyle(.plain)
+                QuoteRow(quote: quote) { draft = Draft(quote: quote) }
+                    .padding(14)
+                    .background(Brand.surface, in: RoundedRectangle(cornerRadius: 16))
             }
         }
         .disabled(speech.phase != .idle)

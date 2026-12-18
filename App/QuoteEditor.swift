@@ -29,7 +29,23 @@ struct QuoteEditor: View {
             Form {
                 if !source.transcript.isEmpty { interpretation }
                 Section("Teklif bilgileri") {
-                    TextField("Müşteri adı", text: $quote.customer)
+                    HStack {
+                        TextField("Müşteri adı", text: $quote.customer)
+                        if archive.quotes.contains(where: { !$0.customer.isEmpty }) {
+                            Menu {
+                                ForEach(CustomerHistory.groups(archive.quotes).filter { !$0.id.isEmpty }) { group in
+                                    Button(group.name) { quote.customer = group.name }
+                                }
+                            } label: {
+                                Image(systemName: "person.crop.circle.badge.checkmark").frame(width: 44, height: 44)
+                            }.accessibilityLabel("Kayıtlı müşteriler")
+                        }
+                    }
+                    Picker("Teklif durumu", selection: $quote.status) {
+                        ForEach(QuoteStatus.allCases) { status in
+                            Label(status.title, systemImage: status.symbol).tag(status)
+                        }
+                    }
                     Picker("İş alanı", selection: $quote.trade) {
                         ForEach(Trade.allCases) { Text($0.title).tag($0) }
                     }
