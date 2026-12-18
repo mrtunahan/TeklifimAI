@@ -2,13 +2,17 @@ import Foundation
 
 enum TL {
     /// Turkish grouping and decimal separators. Never accept a numeric prefix of bad input.
-    static func read(_ input: String) -> Decimal? {
+    static func read(_ input: String) -> Decimal? { parse(input, payment: false) }
+    static func readPayment(_ input: String) -> Decimal? { parse(input, payment: true) }
+
+    private static func parse(_ input: String, payment: Bool) -> Decimal? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard text.utf8.count <= 18 else { return nil }
+        guard text.utf8.count <= (payment ? 36 : 18) else { return nil }
         if text.range(of: #"^[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]{1,2})?$"#, options: .regularExpression) != nil {
             text = text.replacingOccurrences(of: ".", with: "")
         }
-        guard text.range(of: #"^[0-9]{1,10}([,.][0-9]{1,2})?$"#, options: .regularExpression) != nil else { return nil }
+        let pattern = payment ? #"^[0-9]{1,24}([,.][0-9]{1,2})?$"# : #"^[0-9]{1,10}([,.][0-9]{1,2})?$"#
+        guard text.range(of: pattern, options: .regularExpression) != nil else { return nil }
         return Decimal(string: text.replacingOccurrences(of: ",", with: "."), locale: Locale(identifier: "en_US_POSIX"))
     }
 
@@ -119,6 +123,7 @@ struct Quote: Identifiable, Codable, Equatable {
     var note = ""
     var discount: Discount?
     // Older quotes predate tracking. Missing status also represents a fresh quote.
+    var recordedPayments: [QuotePayment]?
     var recordedStatus: QuoteStatus?
     var status: QuoteStatus {
         get { recordedStatus ?? .pending }
@@ -164,6 +169,7 @@ struct Quote: Identifiable, Codable, Equatable {
         copy.date = Date()
         copy.customer = ""
         copy.status = .pending
+        copy.recordedPayments = nil
         copy.note = ""
         copy.design = design?.unsigned
         return copy

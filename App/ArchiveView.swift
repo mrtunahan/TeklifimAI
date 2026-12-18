@@ -23,6 +23,7 @@ struct QuoteRow: View {
     let quote: Quote
     var customerContext = false
     let open: () -> Void
+    @State private var paymentsOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -73,8 +74,21 @@ struct QuoteRow: View {
                     .frame(minHeight: 44)
                 }
                 .buttonStyle(.borderless)
+                .disabled(!quote.payments.isEmpty)
                 .accessibilityLabel("Teklif durumu, \(quote.reference)")
                 .accessibilityValue(quote.status.title)
+            }
+            if quote.status == .approved, let remaining = quote.remaining {
+                Button { paymentsOpen = true } label: {
+                    HStack {
+                        Label("Tahsilatlar", systemImage: "banknote")
+                        Spacer()
+                        Text(remaining == 0 ? "Tamamlandı" : "Kalan " + TL.money(remaining))
+                        Image(systemName: "chevron.right").font(.caption)
+                    }.font(.caption.bold()).frame(minHeight: 42).contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .sheet(isPresented: $paymentsOpen) { PaymentSheet(quoteID: quote.id) }
             }
         }
     }
@@ -135,8 +149,10 @@ struct ArchiveView: View {
                 ForEach(matches) { quote in
                     QuoteRow(quote: quote, customerContext: customer != nil) { draft = Draft(quote: quote) }
                         .swipeActions(allowsFullSwipe: false) {
-                            Button(role: .destructive) { pendingDelete = quote } label: {
-                                Label("Sil", systemImage: "trash")
+                            if quote.payments.isEmpty {
+                                Button(role: .destructive) { pendingDelete = quote } label: {
+                                    Label("Sil", systemImage: "trash")
+                                }
                             }
                             Button { draft = Draft(quote: quote.copyForNewCustomer()) } label: {
                                 Label("Kopyala", systemImage: "doc.on.doc")

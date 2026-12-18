@@ -8,6 +8,7 @@ struct QuoteEditor: View {
     @State private var quote: Quote
     @State private var preview = false
     @State private var designOpen = false
+    @State private var paymentsOpen = false
     @State private var reviewed = false
     @State private var discard = false
     @State private var saved: Quote?
@@ -18,7 +19,7 @@ struct QuoteEditor: View {
     }
 
     private var ready: Bool {
-        quote.totals != nil && (source.warnings.isEmpty || reviewed) &&
+        quote.paymentConflict == nil && quote.totals != nil && (source.warnings.isEmpty || reviewed) &&
         quote.business.count <= 60 && quote.customer.count <= 60 &&
         quote.contact.count <= 60 && quote.note.count <= 240 &&
         quote.items.allSatisfy { $0.name.count <= 60 }
@@ -46,6 +47,10 @@ struct QuoteEditor: View {
                             Label(status.title, systemImage: status.symbol).tag(status)
                         }
                     }
+                    .disabled(!quote.payments.isEmpty)
+                    if !quote.payments.isEmpty {
+                        Text("Ödeme kaydı olan teklif onaylı kalır.").font(.caption).foregroundStyle(.secondary)
+                    }
                     Picker("İş alanı", selection: $quote.trade) {
                         ForEach(Trade.allCases) { Text($0.title).tag($0) }
                     }
@@ -58,6 +63,7 @@ struct QuoteEditor: View {
                     }
                 }
 
+                if quote.status == .approved { paymentSection }
                 Section {
                     ForEach($quote.items) { $item in
                         ItemFields(item: $item, trade: quote.trade) {
@@ -163,6 +169,12 @@ struct QuoteEditor: View {
                 Button("Kaydetmeden kapat", role: .destructive) { dismiss() }
                 Button("Düzenlemeye dön", role: .cancel) {}
             }
+            .sheet(isPresented: $paymentsOpen, onDismiss: {
+                if let current = archive.quotes.first(where: { $0.id == quote.id }) {
+                    quote = current
+                    saved = current
+                }
+            }) { PaymentSheet(quoteID: quote.id) }
             .sheet(isPresented: $designOpen) {
                 DesignEditor(design: quote.appearance, profile: false) { draft in
                     quote.appearance = draft
@@ -186,6 +198,23 @@ struct QuoteEditor: View {
             } message: { Text(archive.error ?? "") }
         }
         .interactiveDismissDisabled(quote != (saved ?? source.quote))
+    }
+
+    private var paymentSection: some View {
+        Section("Tahsilat") {
+            LabeledContent("Tahsil edilen", value: TL.money(quote.collected))
+            if let issue = quote.paymentConflict {
+                Text(issue.message).font(.footnote).foregroundStyle(.red)
+            } else if let remaining = quote.remaining {
+                LabeledContent("Kalan tutar", value: TL.money(remaining))
+            }
+            Button("Kaydet ve tahsilatları aç") {
+                if archive.save(quote) {
+                    saved = quote
+                    paymentsOpen = true
+                }
+            }.disabled(!ready)
+        }
     }
 
     private func appendService(_ line: LineItem) {

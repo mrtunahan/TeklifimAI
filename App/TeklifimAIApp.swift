@@ -99,6 +99,18 @@ struct HomeView: View {
                         .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
                     }
                     .disabled(speech.phase != .idle)
+                    NavigationLink {
+                        CollectionsView()
+                    } label: {
+                        HStack {
+                            Label("Tahsilatlar", systemImage: "banknote.fill").font(.subheadline.bold())
+                            Spacer()
+                            Text("Kapora ve ödemeler").foregroundStyle(.secondary).font(.caption)
+                            Image(systemName: "chevron.right").font(.caption)
+                        }
+                        .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
+                    }
+                    .disabled(speech.phase != .idle)
                     if let message = speech.message {
                         Label(message, systemImage: "info.circle").font(.callout).foregroundStyle(.secondary)
                     }

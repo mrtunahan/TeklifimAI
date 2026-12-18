@@ -22,6 +22,11 @@ final class Archive: ObservableObject {
     func save(_ quote: Quote) -> Bool {
         var normalized = quote
         normalized.customer = CustomerHistory.clean(quote.customer)
+        // An open editor must never overwrite a payment entered from the history screen.
+        if let current = quotes.first(where: { $0.id == quote.id }) {
+            normalized.recordedPayments = current.recordedPayments
+        }
+        if let problem = normalized.paymentConflict { error = problem.message; return false }
         return update([normalized] + quotes.filter { $0.id != normalized.id })
     }
 
@@ -29,10 +34,23 @@ final class Archive: ObservableObject {
         guard let index = quotes.firstIndex(where: { $0.id == id }), quotes[index].status != status else { return }
         var next = quotes
         next[index].status = status
+        if let problem = next[index].paymentConflict { error = problem.message; return }
         _ = update(next)
     }
 
+    func changePayment(on id: UUID, _ change: (inout Quote) throws -> Void) throws {
+        guard let index = quotes.firstIndex(where: { $0.id == id }) else { throw PaymentError.missingRecord }
+        var next = quotes
+        try change(&next[index])
+        if let problem = next[index].paymentConflict { throw problem }
+        guard update(next) else { throw CocoaError(.fileWriteUnknown) }
+    }
+
     func delete(_ quote: Quote) {
+        if quotes.contains(where: { $0.id == quote.id && !$0.payments.isEmpty }) {
+            error = PaymentError.hasPayments.message
+            return
+        }
         _ = update(quotes.filter { $0.id != quote.id })
     }
 

@@ -21,6 +21,16 @@ Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından ge
 
 Gruplama müşteri adına göre yapılır. Türkçedeki büyük ve küçük harf farkları ile fazladan boşluklar yok sayılır. Adaşları ayırmak için ada işletme veya şube gibi ayırt edici bir bilgi ekle. Adsız kayıtlar **Müşteri belirtilmedi** grubunda yer alır. Yeni teklifler, kopyalar ve durum bilgisi olmayan eski kayıtlar **Beklemede** olarak başlar. Teklifler bu cihazda saklanır.
 
+## Kapora ve tahsilatlar
+
+1. Teklifi **Onaylandı** olarak işaretle. Ana ekrandan **Tahsilatlar** bölümünü veya teklif satırındaki **Tahsilatlar** düğmesini aç.
+2. **Ödeme ekle** ile **Kapora** ya da **Kısmi ödeme** seç. Tutarı, ödeme tarihini ve istersen bir not gir. **Kalanı doldur** bakiyenin tamamını girer. Kaydetmeden önce ödeme sonrası kalanı görebilirsin.
+3. Geçmişteki kayda dokunarak tutarı, türü, tarihi veya notu düzelt. Silme işlemi onay ister. Kalan tutar sıfır olduğunda teklif tamamlanan tahsilatlar arasında görünür.
+
+Özet, tüm dönemlerdeki onaylı teklifleri kapsar. Kalan tutar, indirim ve KDV sonrasındaki teklif toplamından kapora ve diğer ödemelerin çıkarılmasıyla bulunur. Aylık teklif raporunun toplamı ödemelerle değişmez. Ödeme bilgileri müşteriye giden PDF’e eklenmez. Uygulama para çekmez veya göndermez.
+
+Sıfır, negatif, ileri tarihli veya bakiyeyi aşan ödeme kaydedilemez. Tahsilat içeren bir teklifin toplamı tahsil edilenin altına düşürülemez. Teklifi silmek ya da onay durumunu değiştirmek için önce ödeme kayıtlarını kontrol edip kaldırmak gerekir. Kopyalara ödeme aktarılmaz. Mevcut teklifler, ödeme kayıtları yoksa sıfır tahsilatla açılır.
+
 ## Aylık raporlar
 
 - Ana ekrandan **Raporlar** bölümüne gir. Ay adından veya oklardan bir dönem seç. Alttaki altı aylık grafikte bir sütuna dokunarak o aya geçebilirsin.

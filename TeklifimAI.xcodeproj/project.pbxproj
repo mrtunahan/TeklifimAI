@@ -18,6 +18,10 @@
 			isa = PBXBuildFile;
 			fileRef = D78AD7F2BCCBB397F57268CD /* ReportsView.swift */;
 		};
+		37553CEA1AE84E305B4B6F55 /* PaymentsView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = F6D65773B303AF7AABA44F40 /* PaymentsView.swift */;
+		};
 		BC3C48D176B62E961F1AD512 /* Assets.xcassets in Resources */ = {
 			isa = PBXBuildFile;
 			fileRef = E0C46FC9C6960273B8657C66 /* Assets.xcassets */;
@@ -74,6 +78,10 @@
 			isa = PBXBuildFile;
 			fileRef = 62682FAF3BAF14C998E19EA6 /* MonthlyReport.swift */;
 		};
+		45805F048A87FDD837CD214C /* Payments.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = F314B526C007693076BB1040 /* Payments.swift */;
+		};
 		50568AB7F7BB22B64806482D /* Trade.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */;
@@ -108,6 +116,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = ReportsView.swift;
+			sourceTree = "<group>";
+		};
+		F6D65773B303AF7AABA44F40 /* PaymentsView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = PaymentsView.swift;
 			sourceTree = "<group>";
 		};
 		E0C46FC9C6960273B8657C66 /* Assets.xcassets */ = {
@@ -194,6 +208,12 @@
 			path = MonthlyReport.swift;
 			sourceTree = "<group>";
 		};
+		F314B526C007693076BB1040 /* Payments.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Payments.swift;
+			sourceTree = "<group>";
+		};
 		D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -224,6 +244,7 @@
 				B39E4F6616A2ECFEDEE19645 /* Archive.swift */,
 				13D1C77804F74CE3AA1AC55D /* ArchiveView.swift */,
 				D78AD7F2BCCBB397F57268CD /* ReportsView.swift */,
+				F6D65773B303AF7AABA44F40 /* PaymentsView.swift */,
 				E0C46FC9C6960273B8657C66 /* Assets.xcassets */,
 				CFE0EB6E4BB63A7D0998194B /* PrivacyInfo.xcprivacy */,
 				D6198C3EE43C702AD583F35D /* QuoteEditor.swift */,
@@ -245,6 +266,7 @@
 				13A90D349131954DDB0EDE40 /* QuoteLayout.swift */,
 				2379E7C4F98F021ACB3EDDB1 /* QuoteHistory.swift */,
 				62682FAF3BAF14C998E19EA6 /* MonthlyReport.swift */,
+				F314B526C007693076BB1040 /* Payments.swift */,
 				D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */,
 				CAFDB754F583E5DC2239AB51 /* AppleSpeechPolicy.swift */,
 			);
@@ -340,6 +362,7 @@
 				EF927416056D2C2BAFC7FC30 /* Archive.swift in Sources */,
 				A74B5E0670BA9ED7D7607169 /* ArchiveView.swift in Sources */,
 				65907AD1CFC73B2A43F15D93 /* ReportsView.swift in Sources */,
+				37553CEA1AE84E305B4B6F55 /* PaymentsView.swift in Sources */,
 				50675DC986A6B887A1068C9A /* QuoteEditor.swift in Sources */,
 				F53A3624E45CDDDEA475FC51 /* PriceBookView.swift in Sources */,
 				66FA42FD34AC86BD1059E89E /* DesignEditor.swift in Sources */,
@@ -352,6 +375,7 @@
 				DD0E2BAF022FF7CB3A40DA5F /* QuoteLayout.swift in Sources */,
 				ECC8EA9C161C3CB76760289C /* QuoteHistory.swift in Sources */,
 				4B873E04925334EEAD60FA85 /* MonthlyReport.swift in Sources */,
+				45805F048A87FDD837CD214C /* Payments.swift in Sources */,
 				50568AB7F7BB22B64806482D /* Trade.swift in Sources */,
 				1E3667F1D54CFDD59DF72C96 /* AppleSpeechPolicy.swift in Sources */,
 			);
