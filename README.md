@@ -25,13 +25,23 @@ Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından ge
 | Marangozluk | Dolap montajı, kapak değişimi, mutfak tezgâhı |
 | Temizlik | Saatlik ev temizliği, cam temizliği, koltuk yıkama |
 
-Yedi alanda toplam 28 hizmet şablonu var. Her alanda ayrıca işçilik ve serbest kalem eklenebilir. Örneklerdeki tutarlar deneme verisidir. Şablonlar boş birim fiyatla açılır.
+Yedi alanda toplam 28 hizmet şablonu var. Her alanda ayrıca işçilik ve serbest kalem eklenebilir. Örneklerdeki tutarlar deneme verisidir. Şablonlar varsa kayıtlı birim fiyatla açılır.
+
+## Fiyatlarım
+
+1. Ana ekranda iş alanını seç ve **Fiyatlarım** bölümünü aç. Hazır bir hizmete dokun veya **Yeni fiyat ekle** ile ad, birim ve fiyat gir.
+2. Elektrik için Priz değişimi 350 TL/adet, Sigorta değişimi 450 TL/adet ve Kablo 80 TL/m kaydet. “Dört priz, iki sigorta, otuz metre kablo” dediğinde KDV öncesi toplam 4.700 TL olmalı.
+3. Birim fiyatı teklif satırından da ekleyebilir veya güncelleyebilirsin. **Kaydet** ile onayladığın fiyatlar yeni teklifler için kullanılır. Mevcut teklifler değişmez.
+
+Eşleşmede iş alanı, hizmet adı ve birim dikkate alınır. Elektrikte priz ve sigorta, tesisatta musluk için “değişimi” sözcüğü atlanabilir. Benzer görünen başka hizmetlere otomatik fiyat atanmaz. Açıkça söylediğin fiyat önceliklidir. Kayıtlar bu cihazda tutulur.
 
 ## Ses ve metin girişi
 
 > Ahmet Bey’e 3 tane priz değişimi tanesi 350 lira, 20 metre kablo metresi 80 lira, işçilik 2.000 lira. Yüzde 20 KDV ekle. Teklif 15 gün geçerli.
 
-Miktarı, birimi, hizmeti ve **birim fiyatı** sırayla söyle. Kalemleri “lira”, “TL”, virgül veya satır sonuyla ayır. Tek bir hizmet için “işçilik 2.000 lira” yeterli. Kalem başına toplam söylenirse bunu elle kontrol et. Uygulama henüz pazarlık, iskonto veya karmaşık fiyat kurallarını yorumlamıyor.
+Miktarı, birimi, hizmeti ve **birim fiyatı** sırayla söyle. Kalemleri “lira”, “TL”, virgül veya satır sonuyla ayır. Tek bir hizmet için “işçilik 2.000 lira” yeterli. “3 adet priz tanesi 900 lira” 2.700 TL, “3 adet priz toplam 900 lira” 900 TL eder. “3 adet priz 900 lira” için birim fiyat veya kalem toplamı seçmeden kaydedemezsin. Toplu fiyat, miktar değişse bile sabit kalır. Kuruşuna kadar bölünmeyen tutarlar PDF’te toplu fiyat olarak gösterilir.
+
+“12 bin BTU klima montajı” ve “25 amper sigorta” gibi teknik değerler hizmet adında kalır. Uygulama henüz pazarlık, iskonto veya karmaşık fiyat kurallarını yorumlamıyor.
 
 **Kaynak metin** bölümünden sonucu karşılaştır. Çözümlenemeyen ifadeler varsa gözden geçirmeden kaydetme düğmesi etkinleşmez. Yanlış algılanan bir sayı yine de geçerli görünebilir. Paylaşmadan önce tutarları kontrol et.
 
@@ -54,7 +64,7 @@ Sesli girişin tek sağlayıcısı iOS’un **Apple Speech** çerçevesidir. Ek 
 - SwiftUI, iOS 17+, Apple Speech, AVFoundation, PDFKit ve UIKit. Üçüncü taraf paket yok.
 - Mikrofon ve konuşma tanıma izni yalnızca sesli girişte istenir.
 - İlk sürümde Türkçe kalem çıkarımı cihazdaki kurallara dayanır. Harici bir dil modeline veri gönderilmez. Uygulama ses kaydını ve kaynak metni arşivlemez.
-- Teklifler uygulamanın Application Support dizininde dosya koruması ve atomik yazma ile saklanır. İşletme adı, iletişim bilgisi, cihaz içi tanıma tercihi ve son iş alanı UserDefaults içinde tutulur. Uygulama silinirse yerel kayıtlar kaybolabilir.
+- Teklifler ve kişisel fiyatlar farklı dosyalarda, uygulamanın Application Support dizininde dosya koruması ve atomik yazma ile saklanır. İşletme adı, iletişim bilgisi, cihaz içi tanıma tercihi ve son iş alanı UserDefaults içinde tutulur. Uygulama silinirse yerel kayıtlar kaybolabilir.
 - Uygulama hedefi App ve Sources/TeklifCore altındaki kaynakları birlikte derler. Aynı çekirdek Swift Package Manager ile bağımsız test edilir.
 
 ## Kontroller
@@ -73,6 +83,8 @@ swift test
 - [ ] Mikrofon ve konuşma tanımaya izin ver, örneği söyle, kaydı bitir. Görünen miktar ve fiyatları kaynak metinle karşılaştır.
 - [ ] “Yalnızca iPhone’da” açıkken uçak modunda dene. Cihaz destekliyorsa kayıt sırasında “iPhone’da” görünmeli. Desteklemiyorsa mikrofon açılmadan uyarı verilmeli.
 - [ ] Mikrofonu reddet. Metinle giriş ve elle ekleme açık kalmalı.
+- [ ] Bir fiyat kaydet, uygulamayı yeniden aç ve fiyat söylemeden aynı kalemi ekle. Kayıtlı fiyatı düzenle ve sil. Arşivdeki teklifin değişmediğini doğrula.
+- [ ] Belirsiz bir fiyatı birim ve toplam olarak ayrı ayrı dene. PDF’te miktar ve tutarı karşılaştır.
 - [ ] Eksik fiyatı düzelt. KDV dahil ve hariç seçeneklerini kontrol et.
 - [ ] 15 kalem ekle, PDF’in sonraki sayfasında başlıkların ve toplamların okunabildiğini kontrol et.
 - [ ] PDF’i Dosyalar’a kaydet. Uygulama yeniden açıldığında arşivden teklifi düzenle ve kopyala.

@@ -5,7 +5,7 @@ struct ParsedQuote {
     var unparsed: [String] = []
 }
 
-/// Parser for the short, price-per-unit phrases shown in the UI. The source stays
+/// Parses short dictation into quantities, specifications and price types. The source stays
 /// visible during review. Uncertain fragments are never silently priced.
 enum QuoteParser {
     private static let tr = Locale(identifier: "tr_TR")
@@ -56,7 +56,7 @@ enum QuoteParser {
     private static func normalizeDictation(_ text: String) -> String {
         text
             .replacingOccurrences(of: #"(?i)\b(?:ka\s+de\s+ve|k\s*[.]?\s*d\s*[.]?\s*v)\b[.]?"#, with: "KDV", options: .regularExpression)
-            .replacingOccurrences(of: #"(?i)[,;:]\s*(?=(?:tanesi|adedi|metresi|metrekaresi|saati|günü|birim fiyatı)\b)"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)[,;:]\s*(?=(?:toplam|toplamı|tanesi|adedi|metresi|metrekaresi|saati|günü|birim fiyatı)\b)"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"(?i)(?<=\p{L})[,:]\s*(?=\d[\d.,]*\s*(?:tl|lira|₺))"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"(?i)\b(\d+)\s*(?:tl|lira)\s+(\d)\s+kuruş\b"#, with: "$1,0$2 lira", options: .regularExpression)
             .replacingOccurrences(of: #"(?i)\b(\d+)\s*(?:tl|lira)\s+(\d{2})\s+kuruş\b"#, with: "$1,$2 lira", options: .regularExpression)
@@ -64,7 +64,7 @@ enum QuoteParser {
             .replacingOccurrences(of: #"₺\s*(\d+(?:[.,]\d+)*)"#, with: " $1 lira ", options: .regularExpression)
     }
 
-    static func parse(_ text: String, trade: Trade) -> ParsedQuote {
+    static func parse(_ text: String, trade: Trade, prices: PriceBook = PriceBook()) -> ParsedQuote {
         var result = ParsedQuote(quote: Quote(trade: trade))
         var source = normalizeDictation(String(text.prefix(3000)))
             .replacingOccurrences(of: "’", with: "'")
@@ -79,6 +79,11 @@ enum QuoteParser {
             .replacingOccurrences(of: #"(?<=\d)(?=tl\b|lira\b|adet\b|tane\b|metre\b|m²|m2\b|kg\b|m\b)"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\b(m2|metre kare)\b"#, with: "metrekare", options: .regularExpression)
             .replacingOccurrences(of: #"\b(tl|lira|türk lirası)\b"#, with: " | ", options: .regularExpression)
+            .replacingOccurrences(of: #"\bb\s+t\s+u\b"#, with: "btu", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<=\d)(?=btu\b|amper\b|volt\b|kw\b|watt\b|a\b|v\b|ma\b|mm|cm\b)"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"(\d)\s*[x×]\s*(?=\d)"#, with: "$1x", options: .regularExpression)
+            .replacingOccurrences(of: #"\bmm2\b"#, with: "mm²", options: .regularExpression)
+            .replacingOccurrences(of: #"(\d)'(?:dan|den|tan|ten)\b"#, with: "$1 birimden", options: .regularExpression)
         source = numbers(in: source)
 
         func extract(_ pattern: String) -> String? {
@@ -104,43 +109,98 @@ enum QuoteParser {
             }
         }
         for fragment in source.split(separator: "|") {
-            var words = fragment.split(whereSeparator: \.isWhitespace).map(String.init)
-            if words.first == "ve" { words.removeFirst() }
-            if words.isEmpty || words == ["teklif"] { continue }
-            guard let item = line(words) else {
-                result.unparsed.append(words.joined(separator: " "))
-                continue
+            let tokens = fragment.split(whereSeparator: \.isWhitespace).map(String.init)
+            for words in splitItems(tokens) where words != ["teklif"] {
+                if let item = line(words) {
+                    result.quote.items.append(prices.priced(item, trade: trade))
+                } else {
+                    result.unparsed.append(words.joined(separator: " "))
+                }
             }
-            result.quote.items.append(item)
         }
         return result
     }
 
-    private static func line(_ words: [String]) -> LineItem? {
-        let unsupported: Set<String> = ["kdv", "toplam", "indirim", "yüzde", "iskonto", "eksi", "kuruş", "dahil", "hariç"]
-        guard unsupported.isDisjoint(with: words) else { return nil }
-        let values = words.indices.filter { TL.read(words[$0]) != nil }
-        guard (1...2).contains(values.count),
-              !words.contains(where: { $0.contains(where: \.isNumber) && TL.read($0) == nil && $0 != "m²" }) else { return nil }
+    private static let specs = [
+        "btu": "BTU", "amper": "amper", "a": "A", "ma": "mA", "volt": "volt", "v": "V",
+        "watt": "watt", "w": "W", "kw": "kW", "mm": "mm", "mm²": "mm²", "cm": "cm",
+        "inç": "inç", "bar": "bar", "kva": "kVA", "hz": "Hz"
+    ]
+    private static let totals: Set<String> = ["toplam", "toplamı", "toplamda", "hepsi"]
+    private static let unsupported: Set<String> = [
+        "kdv", "indirim", "yüzde", "iskonto", "eksi", "kuruş", "dahil", "hariç", "değil", "yanlış"
+    ]
 
-        let first = values[0]
+    // Group technical specifications into single name tokens before identifying
+    // quantities. A capacity or a cable cross-section must never multiply a price.
+    private static func splitItems(_ input: [String]) -> [[String]] {
+        var words: [String] = []
+        for word in input {
+            if let suffix = specs[word], let last = words.last,
+               let value = TL.read(last) {
+                words[words.count - 1] = "\(String(describing: value).replacingOccurrences(of: ".", with: ",")) \(suffix)"
+            } else {
+                words.append(word)
+            }
+        }
+        var lines: [[String]] = []
+        var current: [String] = []
+        for (index, word) in words.enumerated() {
+            if word == "ve" && current.isEmpty { continue }
+            // Unpunctuated lists such as "4 priz 2 sigorta 30 metre kablo".
+            if TL.read(word) != nil, index + 1 < words.count,
+               let last = current.last, !unitPrices.contains(last), !totals.contains(last),
+               !unitPrices.contains(words[index + 1]), !totals.contains(words[index + 1]),
+               words[index + 1] != "birimden", TL.read(words[index + 1]) == nil,
+               current.first.flatMap(TL.read) != nil {
+                if last == "ve" { current.removeLast() }
+                if !current.isEmpty { lines.append(current) }
+                current = []
+            }
+            current.append(word)
+        }
+        if !current.isEmpty { lines.append(current) }
+        return lines
+    }
+
+    private static func line(_ tokens: [String]) -> LineItem? {
+        var words = tokens
+        let suffix = words.last == "birimden"
+        if suffix { words.removeLast() }
+        let isTotal = !totals.isDisjoint(with: words)
+        let isUnit = suffix || !unitPrices.isDisjoint(with: words)
+        guard unsupported.isDisjoint(with: words), !(isTotal && isUnit) else { return nil }
+        let values = words.indices.filter { TL.read(words[$0]) != nil }
+        guard values.count <= 2 else { return nil }
+        for word in words where word.contains(where: \.isNumber) && TL.read(word) == nil {
+            guard word == "m²" || word.contains(" ") ||
+                word.range(of: #"^\d+x\d+([,.]\d{1,2})?$"#, options: .regularExpression) != nil else { return nil }
+        }
+
+        let first = values.first ?? -1
         let unitIndex = first + 1
-        let unit = words.indices.contains(unitIndex) ? units[words[unitIndex]] : nil
+        let unit = first >= 0 && words.indices.contains(unitIndex) ? units[words[unitIndex]] : nil
         let hasQuantity = values.count == 2 || unit != nil || first == 0
         let hasPrice = values.last == words.count - 1 && (!hasQuantity || values.count == 2)
-        guard hasPrice || (hasQuantity && values.count == 1) else { return nil }
-
+        guard (hasPrice || (!isUnit && !isTotal && (values.isEmpty || (hasQuantity && values.count == 1)))),
+              !(isTotal && words.first.map(totals.contains) == true) else { return nil }
         let parts = words.indices.compactMap { index -> String? in
-            if values.contains(index) || (unit != nil && index == unitIndex) || unitPrices.contains(words[index]) { return nil }
-            return words[index]
+            let word = words[index]
+            if values.contains(index) || (unit != nil && index == unitIndex) ||
+                unitPrices.contains(word) || totals.contains(word) { return nil }
+            return word
         }
         let name = parts.joined(separator: " ")
         guard !name.isEmpty, name.count <= 60 else { return nil }
-        return LineItem(
+        let quantity = hasQuantity ? words[first] : "1"
+        var item = LineItem(
             name: String(name.prefix(1)).uppercased(with: tr) + String(name.dropFirst()),
-            quantity: hasQuantity ? words[first] : "1",
+            quantity: quantity,
             unit: unit ?? (name == "işçilik" ? "iş" : "adet"),
             price: hasPrice ? words[words.count - 1] : ""
         )
+        if isTotal { item.pricing = .total }
+        else if hasPrice && !isUnit && TL.read(quantity) != 1 { item.pricing = .undecided }
+        return item
     }
 }

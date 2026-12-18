@@ -4,11 +4,13 @@ import SwiftUI
 @main
 struct TeklifimAIApp: App {
     @StateObject private var archive = Archive()
+    @StateObject private var prices = PriceStore()
 
     var body: some Scene {
         WindowGroup {
             HomeView()
                 .environmentObject(archive)
+                .environmentObject(prices)
                 .environment(\.locale, Locale(identifier: "tr_TR"))
         }
     }
@@ -39,6 +41,8 @@ struct HomeView: View {
     @State private var draft: Draft?
     @State private var textInput = false
     @State private var submittedText: String?
+    @EnvironmentObject private var prices: PriceStore
+    @State private var showPrices = false
     @State private var settings = false
 
     var body: some View {
@@ -52,6 +56,17 @@ struct HomeView: View {
                         alternateAction("Elle ekle", icon: "plus") {
                             open(Draft(quote: Quote(trade: trade, items: [LineItem()])))
                         }
+                    }
+                    .disabled(speech.phase != .idle)
+                    Button { showPrices = true } label: {
+                        HStack {
+                            Label("Fiyatlarım", systemImage: "tag.fill").font(.subheadline.bold())
+                            Spacer()
+                            Text("\(trade.title) · \(prices.book.prices(for: trade).count)")
+                                .foregroundStyle(.secondary).font(.subheadline)
+                            Image(systemName: "chevron.right").font(.caption)
+                        }
+                        .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
                     }
                     .disabled(speech.phase != .idle)
                     if let message = speech.message {
@@ -79,6 +94,7 @@ struct HomeView: View {
                     textInput = false
                 }
             }
+            .sheet(isPresented: $showPrices) { PriceBookView(trade: trade) }
             .sheet(isPresented: $settings) { BusinessSettings(deviceOnly: $deviceOnly) }
             .alert("Teklif arşivi", isPresented: Binding(get: {
                 archive.error != nil && draft == nil
@@ -154,7 +170,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .disabled(speech.phase == .requesting || speech.phase == .finishing)
             if speech.phase == .idle {
-                Text("İşi, miktarı ve birim fiyatı söyle.")
+                Text(prices.book.prices(for: trade).isEmpty ? "İşi, miktarı ve birim fiyatı söyle." : "Kayıtlı fiyatları tekrar söylemene gerek yok.")
                     .font(.subheadline).foregroundStyle(Brand.mint)
             } else {
                 if let route = speech.route {
@@ -223,7 +239,7 @@ struct HomeView: View {
     }
 
     private func makeQuote(_ text: String) {
-        let result = QuoteParser.parse(text, trade: trade)
+        let result = QuoteParser.parse(text, trade: trade, prices: prices.book)
         open(Draft(quote: result.quote, transcript: text, warnings: result.unparsed))
     }
 

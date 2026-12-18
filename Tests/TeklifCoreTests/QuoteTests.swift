@@ -49,8 +49,9 @@ final class QuoteTests: XCTestCase {
     func testUnclearInstructionsAreFlagged() {
         let result = QuoteParser.parse("Montaj 800 TL, %18 KDV ekle, %10 indirim, 2 adet priz toplam 400 lira", trade: .electrical)
         XCTAssertEqual(result.quote.vat, .unspecified)
-        XCTAssertEqual(result.quote.items.count, 1)
-        XCTAssertEqual(result.unparsed.count, 3)
+        XCTAssertEqual(result.quote.items.count, 2)
+        XCTAssertEqual(result.quote.totals?.total, 1200)
+        XCTAssertEqual(result.unparsed.count, 2)
     }
 
     func testInclusiveVAT() {

@@ -130,7 +130,7 @@ private struct Renderer {
                     pale.setFill()
                     UIRectFill(CGRect(x: 36, y: y, width: 523, height: 48))
                 }
-                let values = [item.name, "\(item.quantity) \(item.unit)", TL.money(TL.read(item.price) ?? 0),
+                let values = [item.name, "\(item.quantity) \(item.unit)", item.unitPrice.map(TL.money) ?? "Toplu fiyat",
                               TL.money(item.amount ?? 0)]
                 for (n, column) in columns.enumerated() {
                     draw(values[n], column.1, y + 8, column.2, size: 10, bold: n == 3, right: n > 0, height: 33)

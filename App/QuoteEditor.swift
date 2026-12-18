@@ -3,6 +3,7 @@ import SwiftUI
 struct QuoteEditor: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var archive: Archive
+    @EnvironmentObject private var prices: PriceStore
     private let source: Draft
     @State private var quote: Quote
     @State private var preview = false
@@ -42,7 +43,7 @@ struct QuoteEditor: View {
 
                 Section {
                     ForEach($quote.items) { $item in
-                        ItemFields(item: $item) {
+                        ItemFields(item: $item, trade: quote.trade) {
                             let removedID = item.id
                             quote.items.removeAll { $0.id == removedID }
                         }
@@ -50,12 +51,22 @@ struct QuoteEditor: View {
                     .onDelete { quote.items.remove(atOffsets: $0) }
                     HStack {
                         Menu {
-                            ForEach(quote.trade.services) { service in
-                                Button(service.name + " · " + service.unit) {
-                                    quote.items.append(LineItem(name: service.name, unit: service.unit))
+                            let savedPrices = prices.book.prices(for: quote.trade)
+                            if !savedPrices.isEmpty {
+                                Menu("Fiyatlarım") {
+                                    ForEach(savedPrices) { price in
+                                        Button(price.name + " · " + price.price + " TL / " + price.unit) {
+                                            appendService(price.line)
+                                        }
+                                    }
                                 }
                             }
-                            Button("İşçilik") { quote.items.append(LineItem(name: "İşçilik", unit: "iş")) }
+                            ForEach(quote.trade.services) { service in
+                                Button(service.name + " · " + service.unit) {
+                                    appendService(LineItem(name: service.name, unit: service.unit))
+                                }
+                            }
+                            Button("İşçilik") { appendService(LineItem(name: "İşçilik", unit: "iş")) }
                         } label: {
                             Label("Hazır hizmet", systemImage: "square.grid.2x2")
                         }
@@ -127,6 +138,15 @@ struct QuoteEditor: View {
         .interactiveDismissDisabled(quote != (saved ?? source.quote))
     }
 
+    private func appendService(_ line: LineItem) {
+        let item = prices.book.priced(line, trade: quote.trade)
+        if let blank = quote.items.firstIndex(where: { $0.name.isEmpty && $0.price.isEmpty }) {
+            quote.items[blank] = item
+        } else {
+            quote.items.append(item)
+        }
+    }
+
     @ViewBuilder private var interpretation: some View {
         Section {
             DisclosureGroup("Kaynak metin") { Text(source.transcript).font(.callout) }
@@ -162,7 +182,11 @@ struct QuoteEditor: View {
 }
 
 private struct ItemFields: View {
+    @EnvironmentObject private var prices: PriceStore
     @Binding var item: LineItem
+    let trade: Trade
+    @State private var editing: SavedPrice?
+    private var saved: SavedPrice? { prices.book.match(item, trade: trade) }
     let remove: () -> Void
 
     var body: some View {
@@ -184,20 +208,68 @@ private struct ItemFields: View {
                 }
                 .labelsHidden().pickerStyle(.menu).fixedSize()
                 VStack(alignment: .leading) {
-                    Text("Birim fiyat (TL)").font(.caption).foregroundStyle(.secondary)
+                    Text(item.pricing == .total ? "Toplam (TL)" : (item.pricing == .undecided ? "Fiyat (TL)" : "Birim fiyat (TL)")).font(.caption).foregroundStyle(.secondary)
                     TextField("0,00", text: $item.price).keyboardType(.decimalPad)
                 }
             }
             .textFieldStyle(.roundedBorder)
+            if item.pricing == .undecided {
+                Label("Söylediğin tutar birim fiyat mı, toplam mı?", systemImage: "exclamationmark.circle")
+                    .font(.subheadline.bold()).foregroundStyle(.orange)
+            }
+            if item.pricing != .unit || (TL.read(item.quantity) ?? 1) != 1 {
+                HStack(spacing: 8) {
+                    basisChoice(.unit, title: "Birim fiyat")
+                    basisChoice(.total, title: "Kalem toplamı")
+                }
+            }
             if item.name.count > 60 {
                 Text("Kalem adı en fazla 60 karakter olabilir.").font(.caption).foregroundStyle(.red)
             } else if item.isValid, let amount = item.amount {
                 Text(TL.money(amount)).font(.subheadline.bold()).monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .trailing)
-            } else {
-                Text("Ad, miktar ve pozitif birim fiyat gerekli.").font(.caption).foregroundStyle(.secondary)
+            } else if item.pricing != .undecided {
+                Text("Ad, miktar ve pozitif fiyat gerekli.").font(.caption).foregroundStyle(.secondary)
+            }
+            if prices.readable && item.pricing == .unit {
+                priceActions
+            } else if item.pricing == .total && item.isValid {
+                Text("Miktarı değiştirsen de kalem toplamı sabit kalır.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 5)
+        .sheet(item: $editing) { PriceForm(entry: $0) }
+    }
+
+    private func basisChoice(_ basis: PriceBasis, title: String) -> some View {
+        Button { item.pricing = basis } label: {
+            Label(title, systemImage: item.pricing == basis ? "checkmark.circle.fill" : "circle")
+                .font(.caption.bold()).padding(.vertical, 9).frame(maxWidth: .infinity)
+                .background(Color.accentColor.opacity(item.pricing == basis ? 0.14 : 0.04),
+                            in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.borderless)
+    }
+
+    @ViewBuilder private var priceActions: some View {
+        if let saved, TL.read(saved.price) == TL.read(item.price) {
+            Label("Fiyatlarımda kayıtlı", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.secondary).font(.caption)
+        } else {
+            if let saved {
+                Button("Kayıtlı fiyatı kullan · " + TL.money(TL.read(saved.price) ?? 0)) {
+                    item.price = saved.price
+                }.font(.subheadline).buttonStyle(.borderless)
+            }
+            if item.isValid && item.name.count <= 60 {
+                Button {
+                    var entry = saved ?? SavedPrice(trade: trade, name: item.name, unit: item.unit)
+                    entry.price = item.price
+                    editing = entry
+                } label: {
+                    Label(saved == nil ? "Fiyatlarıma ekle" : "Kayıtlı fiyatı güncelle", systemImage: "tag")
+                }.font(.subheadline).buttonStyle(.borderless)
+            }
+        }
     }
 }

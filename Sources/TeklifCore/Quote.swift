@@ -29,6 +29,10 @@ enum TL {
     }
 }
 
+enum PriceBasis: String, Codable {
+    case unit, total, undecided
+}
+
 struct LineItem: Identifiable, Codable, Equatable {
     static let units = ["adet", "m", "m²", "saat", "gün", "iş", "kg", "litre", "takım"]
     var id = UUID()
@@ -37,10 +41,30 @@ struct LineItem: Identifiable, Codable, Equatable {
     var unit = "adet"
     var price = ""
 
+    // Older archives contain unit prices and have no basis key.
+    var basis: PriceBasis?
+    var pricing: PriceBasis {
+        get { basis ?? .unit }
+        set { basis = newValue }
+    }
+
+    /// Never show a made-up unit rate for a lump sum that cannot be split exactly.
+    var unitPrice: Decimal? {
+        guard let value = TL.read(price), pricing != .undecided else { return nil }
+        if pricing == .unit { return value }
+        guard let count = TL.read(quantity), count > 0 else { return nil }
+        let rate = TL.round(value / count)
+        return rate * count == value ? rate : nil
+    }
+
     var amount: Decimal? {
         guard let count = TL.read(quantity), count > 0, count <= 999_999,
               let rate = TL.read(price), rate > 0, rate < 10_000_000 else { return nil }
-        return TL.round(count * rate)
+        switch pricing {
+        case .unit: return TL.round(count * rate)
+        case .total: return rate
+        case .undecided: return nil
+        }
     }
 
     var isValid: Bool {
