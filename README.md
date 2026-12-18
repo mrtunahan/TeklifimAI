@@ -21,6 +21,13 @@ Fiziksel cihazda denemek için **Signing & Capabilities → Team** alanından ge
 
 Gruplama müşteri adına göre yapılır. Türkçedeki büyük ve küçük harf farkları ile fazladan boşluklar yok sayılır. Adaşları ayırmak için ada işletme veya şube gibi ayırt edici bir bilgi ekle. Adsız kayıtlar **Müşteri belirtilmedi** grubunda yer alır. Yeni teklifler, kopyalar ve durum bilgisi olmayan eski kayıtlar **Beklemede** olarak başlar. Teklifler bu cihazda saklanır.
 
+## Aylık raporlar
+
+- Ana ekrandan **Raporlar** bölümüne gir. Ay adından veya oklardan bir dönem seç. Alttaki altı aylık grafikte bir sütuna dokunarak o aya geçebilirsin.
+- Tüm tutarlar, teklifin indirim ve KDV seçimi uygulandıktan sonraki toplamına dayanır. Aylık tutar üç durumun toplamıdır. Tahsilat veya ciro anlamına gelmez.
+- **Onay oranı** o ay onaylı görünen teklif sayısının ayın tüm tekliflerine oranıdır. Örneğin 3 onaylanan, 2 bekleyen ve 1 reddedilen teklifte oran %50 olur. Teklif yoksa oran gösterilmez.
+- Durum satırından ilgili teklifleri aç. Bir teklifin durumunu sonradan değiştirirsen güncel durum teklifin düzenlendiği aya yansır. Gruplama cihazın yerel saat dilimine göre yapılır. Silinen teklifler rapordan çıkar.
+
 ## PDF tasarımı ve imza
 
 - **İşletmem → Logo ve PDF şablonu** üzerinden Modern, Kurumsal veya Klasik tasarım seç. Fotoğraflar’dan bir logo ekleyebilirsin. Bu seçimler yeni tekliflerde kullanılır.

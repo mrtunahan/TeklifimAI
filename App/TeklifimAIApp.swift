@@ -87,6 +87,18 @@ struct HomeView: View {
                         .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
                     }
                     .disabled(speech.phase != .idle)
+                    NavigationLink {
+                        ReportsView()
+                    } label: {
+                        HStack {
+                            Label("Raporlar", systemImage: "chart.bar.fill").font(.subheadline.bold())
+                            Spacer()
+                            Text("Aylık özet").foregroundStyle(.secondary).font(.caption)
+                            Image(systemName: "chevron.right").font(.caption)
+                        }
+                        .padding(16).background(Brand.surface, in: RoundedRectangle(cornerRadius: 18))
+                    }
+                    .disabled(speech.phase != .idle)
                     if let message = speech.message {
                         Label(message, systemImage: "info.circle").font(.callout).foregroundStyle(.secondary)
                     }
