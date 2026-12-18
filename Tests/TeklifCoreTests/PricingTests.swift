@@ -49,4 +49,32 @@ final class PricingTests: XCTestCase {
             XCTAssertNil(result.quote.totals)
         }
     }
+
+    func testSpokenCableSizesStayInName() {
+        for input in ["yirmi metre üç çarpı iki buçuk milimetrekare kablo metresi seksen lira",
+                      "20 metre 3 × 2,5 mm² kablo metresi 80 TL",
+                      "20 metre 3x2,5mm2 kablo metresi 80 TL"] {
+            let result = parse(input)
+            XCTAssertEqual(result.unparsed, [], input)
+            XCTAssertEqual(result.quote.items.first?.name, "3x2,5 mm² kablo", input)
+            XCTAssertEqual(result.quote.totals?.total, 1600, input)
+        }
+        XCTAssertEqual(parse("2,5 milimetrekare kablo 30 metre metresi 80 lira").quote.totals?.total, 2400)
+        XCTAssertEqual(parse("25 amperlik sigorta değişimi 400 lira").quote.totals?.total, 400)
+    }
+
+    func testSpokenLiraAndKurus() {
+        let result = parse("İşçilik beş yüz lira elli kuruş. İki buçuk metre kablo metresi on lira beş kuruş.")
+        XCTAssertEqual(result.unparsed, [])
+        XCTAssertEqual(result.quote.items.map(\.price), ["500,50", "10,05"])
+        XCTAssertEqual(result.quote.totals?.total, Decimal(52563) / 100)
+    }
+
+    func testNaturalPriceMarkers() {
+        XCTAssertNil(parse("3 adet priz fiyatı 900 lira").quote.totals)
+        XCTAssertEqual(parse("3 adet priz birim fiyatı 900 lira").quote.totals?.total, 2700)
+        XCTAssertEqual(parse("3 adet priz toplam fiyatı 900 lira").quote.totals?.total, 900)
+        XCTAssertEqual(parse("3 priz 500 liradan, işçilik 300 TL").quote.totals?.total, 1800)
+        XCTAssertEqual(parse("12 binlik klima montajı 3500 TL").quote.totals?.total, 3500)
+    }
 }

@@ -58,8 +58,6 @@ enum QuoteParser {
             .replacingOccurrences(of: #"(?i)\b(?:ka\s+de\s+ve|k\s*[.]?\s*d\s*[.]?\s*v)\b[.]?"#, with: "KDV", options: .regularExpression)
             .replacingOccurrences(of: #"(?i)[,;:]\s*(?=(?:toplam|toplamı|tanesi|adedi|metresi|metrekaresi|saati|günü|birim fiyatı)\b)"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"(?i)(?<=\p{L})[,:]\s*(?=\d[\d.,]*\s*(?:tl|lira|₺))"#, with: " ", options: .regularExpression)
-            .replacingOccurrences(of: #"(?i)\b(\d+)\s*(?:tl|lira)\s+(\d)\s+kuruş\b"#, with: "$1,0$2 lira", options: .regularExpression)
-            .replacingOccurrences(of: #"(?i)\b(\d+)\s*(?:tl|lira)\s+(\d{2})\s+kuruş\b"#, with: "$1,$2 lira", options: .regularExpression)
             .replacingOccurrences(of: #"(?<=\d)\s*₺(?!\d)"#, with: " lira ", options: .regularExpression)
             .replacingOccurrences(of: #"₺\s*(\d+(?:[.,]\d+)*)"#, with: " $1 lira ", options: .regularExpression)
     }
@@ -78,13 +76,24 @@ enum QuoteParser {
         source = source.lowercased(with: tr)
             .replacingOccurrences(of: #"(?<=\d)(?=tl\b|lira\b|adet\b|tane\b|metre\b|m²|m2\b|kg\b|m\b)"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\b(m2|metre kare)\b"#, with: "metrekare", options: .regularExpression)
-            .replacingOccurrences(of: #"\b(tl|lira|türk lirası)\b"#, with: " | ", options: .regularExpression)
             .replacingOccurrences(of: #"\bb\s+t\s+u\b"#, with: "btu", options: .regularExpression)
             .replacingOccurrences(of: #"(?<=\d)(?=btu\b|amper\b|volt\b|kw\b|watt\b|a\b|v\b|ma\b|mm|cm\b)"#, with: " ", options: .regularExpression)
-            .replacingOccurrences(of: #"(\d)\s*[x×]\s*(?=\d)"#, with: "$1x", options: .regularExpression)
             .replacingOccurrences(of: #"\bmm2\b"#, with: "mm²", options: .regularExpression)
             .replacingOccurrences(of: #"(\d)'(?:dan|den|tan|ten)\b"#, with: "$1 birimden", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(?:milimetre ?kare|mm kare)\b"#, with: "mm²", options: .regularExpression)
+            .replacingOccurrences(of: #"\bmilimetre\b"#, with: "mm", options: .regularExpression)
+            .replacingOccurrences(of: #"\bbtu'?l[ıiuü]k\b"#, with: "btu", options: .regularExpression)
+            .replacingOccurrences(of: #"\bamperlik\b"#, with: "amper", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(?:liradan|tl'?den)\b"#, with: " birimden | ", options: .regularExpression)
+            .replacingOccurrences(of: #"\btoplam fiyat[ıi]?\b"#, with: "toplam", options: .regularExpression)
+        // Convert number words before recognizing money and technical dimensions.
         source = numbers(in: source)
+            .replacingOccurrences(of: #"(\d) buçuk\b"#, with: "$1,5", options: .regularExpression)
+            .replacingOccurrences(of: #"(\d) virgül (\d{1,2})\b"#, with: "$1,$2", options: .regularExpression)
+            .replacingOccurrences(of: #"(\d)\s*(?:[x×*]|çarpı)\s*(?=\d)"#, with: "$1x", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(\d+) (?:tl|lira) (\d) kuruş\b"#, with: "$1,0$2 lira", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(\d+) (?:tl|lira) (\d{2}) kuruş\b"#, with: "$1,$2 lira", options: .regularExpression)
+            .replacingOccurrences(of: #"\b(tl|lira|türk lirası)\b"#, with: " | ", options: .regularExpression)
 
         func extract(_ pattern: String) -> String? {
             guard let range = source.range(of: pattern, options: .regularExpression) else { return nil }
@@ -121,14 +130,15 @@ enum QuoteParser {
         return result
     }
 
+    private static let cableSize = #"^\d+x\d+([,.]\d{1,2})?$"#
     private static let specs = [
-        "btu": "BTU", "amper": "amper", "a": "A", "ma": "mA", "volt": "volt", "v": "V",
+        "binlik": "binlik", "btu": "BTU", "amper": "amper", "a": "A", "ma": "mA", "volt": "volt", "v": "V",
         "watt": "watt", "w": "W", "kw": "kW", "mm": "mm", "mm²": "mm²", "cm": "cm",
         "inç": "inç", "bar": "bar", "kva": "kVA", "hz": "Hz"
     ]
     private static let totals: Set<String> = ["toplam", "toplamı", "toplamda", "hepsi"]
     private static let unsupported: Set<String> = [
-        "kdv", "indirim", "yüzde", "iskonto", "eksi", "kuruş", "dahil", "hariç", "değil", "yanlış"
+        "kdv", "indirim", "yüzde", "iskonto", "eksi", "kuruş", "dahil", "hariç", "değil", "yanlış", "çarpı", "virgül", "buçuk"
     ]
 
     // Group technical specifications into single name tokens before identifying
@@ -136,9 +146,12 @@ enum QuoteParser {
     private static func splitItems(_ input: [String]) -> [[String]] {
         var words: [String] = []
         for word in input {
-            if let suffix = specs[word], let last = words.last,
-               let value = TL.read(last) {
-                words[words.count - 1] = "\(String(describing: value).replacingOccurrences(of: ".", with: ",")) \(suffix)"
+            if let suffix = specs[word], let last = words.last, let value = TL.read(last) {
+                let digits = String(describing: value).replacingOccurrences(of: ".", with: ",")
+                words[words.count - 1] = "\(digits) \(suffix)"
+            } else if let last = words.last, ["mm", "mm²"].contains(word),
+                      last.range(of: cableSize, options: .regularExpression) != nil {
+                words[words.count - 1] = last + " " + word
             } else {
                 words.append(word)
             }
@@ -168,13 +181,13 @@ enum QuoteParser {
         let suffix = words.last == "birimden"
         if suffix { words.removeLast() }
         let isTotal = !totals.isDisjoint(with: words)
-        let isUnit = suffix || !unitPrices.isDisjoint(with: words)
+        let isUnit = suffix || words.contains { $0 != "fiyatı" && unitPrices.contains($0) }
         guard unsupported.isDisjoint(with: words), !(isTotal && isUnit) else { return nil }
         let values = words.indices.filter { TL.read(words[$0]) != nil }
         guard values.count <= 2 else { return nil }
         for word in words where word.contains(where: \.isNumber) && TL.read(word) == nil {
             guard word == "m²" || word.contains(" ") ||
-                word.range(of: #"^\d+x\d+([,.]\d{1,2})?$"#, options: .regularExpression) != nil else { return nil }
+                word.range(of: cableSize, options: .regularExpression) != nil else { return nil }
         }
 
         let first = values.first ?? -1
