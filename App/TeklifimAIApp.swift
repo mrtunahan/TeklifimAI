@@ -34,6 +34,7 @@ struct HomeView: View {
     @AppStorage("trade") private var trade: Trade = .electrical
     @AppStorage("business") private var business = ""
     @AppStorage("contact") private var contact = ""
+    @AppStorage("speechDeviceOnly") private var deviceOnly = false
     @StateObject private var speech = SpeechCapture()
     @State private var draft: Draft?
     @State private var textInput = false
@@ -78,7 +79,7 @@ struct HomeView: View {
                     textInput = false
                 }
             }
-            .sheet(isPresented: $settings) { BusinessSettings() }
+            .sheet(isPresented: $settings) { BusinessSettings(deviceOnly: $deviceOnly) }
             .alert("Teklif arşivi", isPresented: Binding(get: {
                 archive.error != nil && draft == nil
             }, set: { if !$0 { archive.error = nil } })) {
@@ -131,7 +132,7 @@ struct HomeView: View {
                 if speech.phase == .recording {
                     speech.stop()
                 } else {
-                    speech.start(onResult: makeQuote)
+                    speech.start(trade: trade, deviceOnly: deviceOnly, onResult: makeQuote)
                 }
             } label: {
                 VStack(spacing: 18) {
@@ -156,6 +157,11 @@ struct HomeView: View {
                 Text("İşi, miktarı ve birim fiyatı söyle.")
                     .font(.subheadline).foregroundStyle(Brand.mint)
             } else {
+                if let route = speech.route {
+                    Text(route == .device ? "Apple Speech · iPhone’da" : "Apple Speech · Çevrimiçi")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Brand.mint)
+                }
                 Text(speech.transcript.isEmpty ? "Kısa cümlelerle konuşabilirsin." : speech.transcript)
                     .font(.callout).foregroundStyle(Brand.mint).lineLimit(5)
                 Button("Vazgeç", role: .cancel) { speech.cancel() }.padding(.vertical, 5)
@@ -263,6 +269,7 @@ private struct TextEntry: View {
 }
 
 private struct BusinessSettings: View {
+    @Binding var deviceOnly: Bool
     @Environment(\.dismiss) private var dismiss
     @AppStorage("business") private var business = ""
     @AppStorage("contact") private var contact = ""
@@ -274,8 +281,17 @@ private struct BusinessSettings: View {
                     TextField("Ad veya işletme adı", text: $business).textContentType(.organizationName)
                     TextField("Telefon veya e-posta", text: $contact)
                 } footer: { Text("Bu bilgiler yeni tekliflere eklenir. Mevcut teklifler değişmez.") }
+                Section {
+                    Toggle("Yalnızca iPhone’da", isOn: $deviceOnly)
+                } header: {
+                    Text("Apple Speech · Türkçe")
+                } footer: {
+                    Text(deviceOnly
+                         ? "Ses cihazdan çıkmaz. Bu iPhone yerel Türkçe tanımayı desteklemiyorsa metinle teklif hazırlayabilirsin."
+                         : "Önce iPhone’da tanıma kullanılır. Yerel destek yoksa Apple konuşmayı sunucularında işleyebilir.")
+                }
                 Section("Gizlilik") {
-                    Text("Tekliflerin bu cihazda saklanır. Ses kaydını uygulama saklamaz. Cihazda Türkçe tanıma yoksa konuşma Apple sunucularında işlenebilir.")
+                    Text("Tekliflerin bu cihazda saklanır. Uygulama ses kaydını saklamaz.")
                     Text("Hazırlanan PDF bir fiyat teklifidir. Resmî fatura yerine geçmez.")
                 }
             }

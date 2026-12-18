@@ -50,6 +50,10 @@
 			isa = PBXBuildFile;
 			fileRef = D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */;
 		};
+		1E3667F1D54CFDD59DF72C96 /* AppleSpeechPolicy.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = CAFDB754F583E5DC2239AB51 /* AppleSpeechPolicy.swift */;
+		};
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -126,6 +130,12 @@
 			path = Trade.swift;
 			sourceTree = "<group>";
 		};
+		CAFDB754F583E5DC2239AB51 /* AppleSpeechPolicy.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = AppleSpeechPolicy.swift;
+			sourceTree = "<group>";
+		};
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -159,6 +169,7 @@
 				C8BE76EEB2D9E9D582F4753A /* Quote.swift */,
 				C9F8DD9B865972F7F163E7AE /* QuoteParser.swift */,
 				D9F4B7E2D7F0FBE9B4B97FF0 /* Trade.swift */,
+				CAFDB754F583E5DC2239AB51 /* AppleSpeechPolicy.swift */,
 			);
 			name = TeklifCore;
 			path = "Sources/TeklifCore";
@@ -258,6 +269,7 @@
 				307088028C7C903618861329 /* Quote.swift in Sources */,
 				7687AC158DBDC43D5C9DC7A3 /* QuoteParser.swift in Sources */,
 				50568AB7F7BB22B64806482D /* Trade.swift in Sources */,
+				1E3667F1D54CFDD59DF72C96 /* AppleSpeechPolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,7 +286,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Teklifim AI";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Teklif kalemlerini ve fiyatlarını söyleyebilmen için mikrofon kullanılır.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Konuşman, fiyat teklifi hazırlamak için yazıya çevrilir. Cihazda tanıma yoksa ses Apple sunucularına gönderilebilir.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Apple Speech, söylediğin iş ve fiyatları yazıya çevirir. Yerel tanıma desteklenmiyorsa ve izin verirsen ses Apple sunucularında işlenebilir.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -303,7 +315,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Teklifim AI";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Teklif kalemlerini ve fiyatlarını söyleyebilmen için mikrofon kullanılır.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Konuşman, fiyat teklifi hazırlamak için yazıya çevrilir. Cihazda tanıma yoksa ses Apple sunucularına gönderilebilir.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Apple Speech, söylediğin iş ve fiyatları yazıya çevirir. Yerel tanıma desteklenmiyorsa ve izin verirsen ses Apple sunucularında işlenebilir.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

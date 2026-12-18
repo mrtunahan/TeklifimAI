@@ -41,12 +41,20 @@ Miktarı, birimi, hizmeti ve **birim fiyatı** sırayla söyle. Kalemleri “lir
 - Sağ üstteki profil simgesinden işletme bilgilerini gir. Arşivde bir teklifi sola kaydırarak kopyalayabilir veya silebilirsin. Kopyalarken müşteri adı ve not temizlenir.
 - PDF bir fiyat teklifidir. Resmî fatura veya e-Arşiv belgesi düzenlenmez.
 
+## Türkçe ses tanıma
+
+Sesli girişin tek sağlayıcısı iOS’un **Apple Speech** çerçevesidir. Ek bir SDK, ücretli yapay zekâ API’si, API anahtarı veya uygulamaya ait bir ses sunucusu gerekmez. Tanıma dili Türkçedir (tr-TR). Seçili iş alanındaki hizmet adları, ölçü birimleri ve fiyat ifadeleri Apple Speech’e ipucu olarak verilir.
+
+- Varsayılan olarak desteklenen iPhone’larda cihaz içi tanıma zorunlu tutulur. Yerel Türkçe tanıma desteklenmiyorsa Apple’ın çevrimiçi hizmeti kullanılabilir. İnternet erişimi gerekebilir.
+- **İşletmem → Apple Speech → Yalnızca iPhone’da** seçeneği sunucu kullanımını tamamen kapatır. Yerel destek yoksa uygulama mikrofonu açmadan metinle giriş önerir.
+- Uygulama, kayıt sırasında hangi yolu kullandığını gösterir. Kayıt yarıda kalırsa kaynak metni, miktarları ve fiyatları kontrol et.
+
 ## Mimari ve gizlilik
 
-- SwiftUI, iOS 17+, Apple Speech, AVFoundation, PDFKit ve UIKit. Üçüncü taraf paket veya sunucu yok.
-- Konuşma Türkçe metne çevrilir. Destekleniyorsa cihazda tanıma kullanılır. Aksi halde Apple ses verisini sunucusunda işleyebilir. Mikrofon ve konuşma tanıma izni yalnızca sesli girişte istenir.
+- SwiftUI, iOS 17+, Apple Speech, AVFoundation, PDFKit ve UIKit. Üçüncü taraf paket yok.
+- Mikrofon ve konuşma tanıma izni yalnızca sesli girişte istenir.
 - İlk sürümde Türkçe kalem çıkarımı cihazdaki kurallara dayanır. Harici bir dil modeline veri gönderilmez. Uygulama ses kaydını ve kaynak metni arşivlemez.
-- Teklifler uygulamanın Application Support dizininde dosya koruması ve atomik yazma ile saklanır. İşletme adı, iletişim bilgisi ve son iş alanı UserDefaults içinde tutulur. Uygulama silinirse yerel kayıtlar kaybolabilir.
+- Teklifler uygulamanın Application Support dizininde dosya koruması ve atomik yazma ile saklanır. İşletme adı, iletişim bilgisi, cihaz içi tanıma tercihi ve son iş alanı UserDefaults içinde tutulur. Uygulama silinirse yerel kayıtlar kaybolabilir.
 - Uygulama hedefi App ve Sources/TeklifCore altındaki kaynakları birlikte derler. Aynı çekirdek Swift Package Manager ile bağımsız test edilir.
 
 ## Kontroller
@@ -63,6 +71,7 @@ swift test
 ### Cihazda kontrol listesi
 
 - [ ] Mikrofon ve konuşma tanımaya izin ver, örneği söyle, kaydı bitir. Görünen miktar ve fiyatları kaynak metinle karşılaştır.
+- [ ] “Yalnızca iPhone’da” açıkken uçak modunda dene. Cihaz destekliyorsa kayıt sırasında “iPhone’da” görünmeli. Desteklemiyorsa mikrofon açılmadan uyarı verilmeli.
 - [ ] Mikrofonu reddet. Metinle giriş ve elle ekleme açık kalmalı.
 - [ ] Eksik fiyatı düzelt. KDV dahil ve hariç seçeneklerini kontrol et.
 - [ ] 15 kalem ekle, PDF’in sonraki sayfasında başlıkların ve toplamların okunabildiğini kontrol et.

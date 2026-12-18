@@ -51,9 +51,22 @@ enum QuoteParser {
         return output.joined(separator: " ")
     }
 
+    /// Dictation may insert a pause before the price or turn lira into a currency sign.
+    /// Keep decimal commas intact and separate prices only at explicit currency boundaries.
+    private static func normalizeDictation(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: #"(?i)\b(?:ka\s+de\s+ve|k\s*[.]?\s*d\s*[.]?\s*v)\b[.]?"#, with: "KDV", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)[,;:]\s*(?=(?:tanesi|adedi|metresi|metrekaresi|saati|günü|birim fiyatı)\b)"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)(?<=\p{L})[,:]\s*(?=\d[\d.,]*\s*(?:tl|lira|₺))"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)\b(\d+)\s*(?:tl|lira)\s+(\d)\s+kuruş\b"#, with: "$1,0$2 lira", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)\b(\d+)\s*(?:tl|lira)\s+(\d{2})\s+kuruş\b"#, with: "$1,$2 lira", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<=\d)\s*₺(?!\d)"#, with: " lira ", options: .regularExpression)
+            .replacingOccurrences(of: #"₺\s*(\d+(?:[.,]\d+)*)"#, with: " $1 lira ", options: .regularExpression)
+    }
+
     static func parse(_ text: String, trade: Trade) -> ParsedQuote {
         var result = ParsedQuote(quote: Quote(trade: trade))
-        var source = String(text.prefix(3000))
+        var source = normalizeDictation(String(text.prefix(3000)))
             .replacingOccurrences(of: "’", with: "'")
             .replacingOccurrences(of: #"(?<!\d)[.,]|[.,](?!\d)|[;\n]"#, with: " | ", options: .regularExpression)
             .replacingOccurrences(of: "%", with: " yüzde ")
@@ -63,7 +76,7 @@ enum QuoteParser {
             source.removeSubrange(range)
         }
         source = source.lowercased(with: tr)
-            .replacingOccurrences(of: #"(?<=\d)(?=tl\b|m²|m2\b|kg\b|m\b)"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"(?<=\d)(?=tl\b|lira\b|adet\b|tane\b|metre\b|m²|m2\b|kg\b|m\b)"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\b(m2|metre kare)\b"#, with: "metrekare", options: .regularExpression)
             .replacingOccurrences(of: #"\b(tl|lira|türk lirası)\b"#, with: " | ", options: .regularExpression)
         source = numbers(in: source)
